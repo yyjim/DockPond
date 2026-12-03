@@ -4,10 +4,11 @@ import PackageDescription
 
 let package = Package(
     name: "DockPond",
-    platforms: [.iOS(.v17)],
+    platforms: [.iOS(.v17), .watchOS(.v10)],
     products: [
         .library(name: "FloatingDock", targets: ["FloatingDock"]),
         .library(name: "GaugeDock", targets: ["GaugeDock"]),
+        .library(name: "LogDock", targets: ["LogDock"]),
         .library(name: "TweakDock", targets: ["TweakDock"])
     ],
     dependencies: [
@@ -16,6 +17,7 @@ let package = Package(
     targets: [
         .target(name: "FloatingDock"),
         .target(name: "GaugeDock", dependencies: ["FloatingDock"]),
+        .target(name: "LogDock"),
         .macro(
             name: "TweakDockMacros",
             dependencies: [
@@ -26,6 +28,7 @@ let package = Package(
         .target(name: "TweakDock", dependencies: ["TweakDockMacros"]),
         .testTarget(name: "FloatingDockTests", dependencies: ["FloatingDock"]),
         .testTarget(name: "GaugeDockTests", dependencies: ["GaugeDock"]),
+        .testTarget(name: "LogDockTests", dependencies: ["LogDock"]),
         .testTarget(name: "TweakDockTests", dependencies: ["TweakDock"]),
         .testTarget(
             name: "TweakDockMacrosTests",

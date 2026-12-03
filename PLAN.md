@@ -14,7 +14,8 @@ This file records the decisions, the current status, and the next steps for Dock
 | `Sources/FloatingDock` | The floating dock: button, panel, tools, element tools, and the appearance tool. |
 | `Sources/TweakDock`, `Sources/TweakDockMacros` | TweakDock: the `@Tweak` and `@Tweaks` macros, `TweakStore`, `TweaksView`, and `TweaksWindow`. |
 | `Sources/GaugeDock` | `LayoutGauge`: window, screen, orientation, size class, safe area, scale, hinge, and fold facts. |
-| `Tests` | Unit tests for the three products, and the TweakDock macro tests. |
+| `Sources/LogDock` | The `Log` API on top of `os.Logger`. |
+| `Tests` | Unit tests for the four products, and the TweakDock macro tests. |
 | `DockPondDemo/DockPondDemo.xcodeproj` | The demo project. It uses the package at `..`. |
 | `DockPondDemo/SwiftUIDemo` | The SwiftUI demo app. |
 | `DockPondDemo/UIKitDemo` | The UIKit demo app ("DockPond UIKit"). |
@@ -54,6 +55,16 @@ This file records the decisions, the current status, and the next steps for Dock
 - GaugeDock shows device facts only. The app makes layout decisions.
 - iOS does not give the fold position. GaugeDock estimates it: the fold crosses the middle of the longer screen edge. The UI labels it "estimated".
 - The fold section shows only on a device with a hinge.
+
+### LogDock
+
+- LogDock uses `os.Logger` and no external library. CocoaLumberjack is useful for log files, and LogDock has none.
+- The API matches PicLog in PicCollage: `Log<Category>`, `LogCategory`, and `LogSystem.bootstrap`.
+- Each category is an `os.Logger` category, so Xcode and Console.app can filter on it.
+- `warning` uses the default type and not the error type, so Console.app can show warnings and errors apart.
+- Messages are private by default. An app can turn this off in debug builds.
+- LogDock does not depend on Firebase. The app sends entries to a crash reporter with `handler`.
+- LogDock supports watchOS, because the Rumbo watch app uses it.
 
 ### TweakDock experiments
 

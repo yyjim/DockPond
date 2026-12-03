@@ -11,15 +11,16 @@
 
 <p align="center">Floating docks for iOS layout work.</p>
 
-DockPond has three libraries:
+DockPond has four libraries:
 
 | Library | Use |
 |---|---|
 | **FloatingDock** | A floating button that docks to a screen edge and opens a panel. You supply the panel content and its actions. |
 | **GaugeDock** | A layout gauge. It measures the window size, the screen, the orientation, the size classes, the safe area, the display scale, and the hinge. It can show the values in a floating dock. |
+| **LogDock** | A small log API with levels and categories, on top of `os.Logger`. |
 | **TweakDock** | Runtime tweaks. Declare values with macros, and change them in a debug screen while the app runs. |
 
-Requirements: iOS 17 or later, Swift 6. The hinge values need iOS 27.1 or later.
+Requirements: iOS 17 or later, Swift 6. LogDock also supports watchOS 10 or later. The hinge values need iOS 27.1 or later.
 
 <table>
   <tr>
@@ -45,6 +46,7 @@ Then add the products that you need to your target:
 ```swift
 .product(name: "FloatingDock", package: "DockPond"),
 .product(name: "GaugeDock", package: "DockPond"),
+.product(name: "LogDock", package: "DockPond"),
 .product(name: "TweakDock", package: "DockPond"),
 ```
 
@@ -312,6 +314,41 @@ RootView()
 In UIKit, call `gauge.observe { snapshot in … }` and keep the returned observation.
 
 iOS gives the hinge state and angle, but not the position of the fold on the screen. GaugeDock estimates the fold: it crosses the longer edge of the screen at its middle. The Fold row always says "estimated". Compare it with a real device before you use it for layout.
+
+## LogDock
+
+LogDock gives each app the same log API on top of `os.Logger`. It writes no files, and it has no dependencies.
+
+Declare the categories of your app:
+
+```swift
+import LogDock
+
+typealias Log = LogDock.Log<AppLogCategory>
+
+enum AppLogCategory: String, LogCategory {
+    case music = "Music"
+    case store = "Store"
+}
+```
+
+Set it up one time, at launch. Then write logs:
+
+```swift
+LogSystem.bootstrap(LogConfiguration(minimumLevel: .info))
+
+Log.info("Playlist loaded", category: .music)
+Log.error("Purchase failed: \(error)", category: .store)
+```
+
+| Option | Default | Use |
+|---|---|---|
+| `minimumLevel` | `.debug` | The lowest level that goes to the console and to `handler`. |
+| `sendsToConsole` | `true` | Sends lines to Xcode and Console.app. |
+| `redactsMessages` | `true` | Shows `<private>` in place of the message in the system log of a device. Xcode still shows the text while it runs the app. |
+| `handler` | `nil` | Receives each `LogEntry`, for example to send errors to a crash reporter. The message is not redacted. |
+
+Warnings and errors add the file and line of the call, because Xcode links each line to LogDock and not to the caller.
 
 ## TweakDock
 
