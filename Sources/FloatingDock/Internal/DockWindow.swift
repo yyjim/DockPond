@@ -78,10 +78,10 @@ final class DockWindowController {
                 window?.isHidden = true
             }
         }
-        if newContent.title != previous.title || newContent.systemImage != previous.systemImage {
-            viewController?.updateButton(title: newContent.title, systemImage: newContent.systemImage)
+        if newContent.title != previous.title || newContent.icon != previous.icon {
+            viewController?.updateButton(title: newContent.title, icon: newContent.icon)
         }
-        viewController?.updateLabel(newContent.label)
+        viewController?.updateLabel(newContent.buttonLabel)
     }
 
     func detach() {
@@ -93,8 +93,8 @@ final class DockWindowController {
 
     private func makeWindow(in scene: UIWindowScene) {
         let viewController = DockViewController(model: model, configuration: configuration)
-        viewController.updateButton(title: content.title, systemImage: content.systemImage)
-        viewController.updateLabel(content.label)
+        viewController.updateButton(title: content.title, icon: content.icon)
+        viewController.updateLabel(content.buttonLabel)
         let window = DockWindow(windowScene: scene)
         window.windowLevel = configuration.windowLevel
         window.backgroundColor = .clear

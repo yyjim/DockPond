@@ -48,6 +48,10 @@ This file records the decisions, the current status, and the next steps for Dock
 - Element tools (`.toggle`, `.selector`, `.stepper`, `.slider`, `.button`) change one app value. The panel puts all element tools of a dock into one "General" tool. SwiftUI uses bindings. UIKit uses `get`/`set` closures.
 - After any element changes a value, all elements read their values again. This keeps closure-backed UIKit values correct.
 - Dock actions and tool actions close the panel. Controls in the panel do not close it.
+- FloatingDock, GaugeDock, and LogDock each have a 44 pt duck icon with a transparent background. The button shows an image icon with no glass, and a symbol icon on glass.
+- `icon` sets the button, and `headerIcon` sets the panel header. They replace `systemImage` of 0.6.0, which set both. They are parameters of the dock functions, and not of `FloatingDockConfiguration`, because each dock has its own default icon.
+- `FloatingDockIcon` is a struct with static values. Each library adds its own icon and keeps its own image, so an app gets only the images of the libraries that it uses.
+- The default `buttonSize` is 44 pt, the same as the icons and the minimum touch area. It was 60 pt, which covered too much of the app.
 - Accessibility identifiers include the dock id: `FloatingDock.<id>.button`, `FloatingDock.<id>.panel`.
 
 ### GaugeDock
@@ -55,8 +59,6 @@ This file records the decisions, the current status, and the next steps for Dock
 - GaugeDock shows device facts only. The app makes layout decisions.
 - iOS does not give the fold position. GaugeDock estimates it: the fold crosses the middle of the longer screen edge. The UI labels it "estimated".
 - The fold section shows only on a device with a hinge.
-- GaugeDock and LogDock each have a 44 pt duck icon with a transparent background. The button shows only the icon, and not the glass of the default button. An app can give `systemImage` to get the default button.
-- The default `buttonSize` is 44 pt, the same as the icons and the minimum touch area. It was 60 pt, which covered too much of the app.
 
 ### LogDock
 

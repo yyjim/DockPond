@@ -1,0 +1,8 @@
+{
+  "images" : [
+    { "filename" : "DockIcon@1x.png", "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "DockIcon@2x.png", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "DockIcon@3x.png", "idiom" : "universal", "scale" : "3x" }
+  ],
+  "info" : { "author" : "xcode", "version" : 1 }
+}

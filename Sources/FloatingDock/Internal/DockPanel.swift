@@ -42,7 +42,7 @@ struct DockPanel: View {
 
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: content.systemImage)
+                DockHeaderIcon(icon: content.headerIcon ?? content.icon)
                 Text(content.title)
                     .font(.subheadline.bold())
                     .lineLimit(1)

@@ -71,7 +71,7 @@ import FloatingDock
 
 WindowGroup {
     RootView()
-        .floatingDock(title: "Tools", systemImage: "wrench.and.screwdriver") {
+        .floatingDock(title: "Tools", icon: .symbol("wrench.and.screwdriver")) {
             ToolsView(model: model)
         } actions: {
             Button("Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
@@ -119,7 +119,7 @@ Use `FloatingDockConfiguration` to change the dock. The dock reads it one time, 
 A panel can hold more than one tool. Each `DockTool` has a title, an icon, a view, and optional actions.
 
 ```swift
-.floatingDock(title: "Dev Tools", systemImage: "wrench.and.screwdriver", panelStyle: .tabs) {
+.floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver"), panelStyle: .tabs) {
     DockTool("Controls", systemImage: "slider.horizontal.3") {
         ControlsView(model: model)
     } actions: {
@@ -168,7 +168,7 @@ A tool that must change the window scene can read it from the `floatingDockScene
 Element tools change one value of the app. You do not write a view for them. The panel puts all element tools of a dock into one "General" tool. You can use element tools together with other tools in one dock.
 
 ```swift
-.floatingDock(title: "Dev Tools", systemImage: "wrench.and.screwdriver") {
+.floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver")) {
     DockTool.toggle("Grid", isOn: $settings.showsGrid)
     DockTool.selector("Theme", selection: $settings.theme, options: [
         "Ocean": .ocean, "Forest": .forest, "Sand": .sand,
@@ -195,6 +195,28 @@ dock.tools = [
 ]
 ```
 
+### Icon
+
+<img src="Sources/FloatingDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="FloatingDock icon: a duck in a swim ring" width="44" align="right">
+
+Each dock has a default icon. Give `icon` to change it:
+
+| Icon | The button shows |
+|---|---|
+| `.lifebuoy` | The duck in a swim ring. The default of a floating dock. |
+| `.gauge` | The GaugeDock duck. The default of a gauge dock. Import GaugeDock to use it. |
+| `.log` | The LogDock duck. The default of a log dock. Import LogDock to use it. |
+| `.symbol("hammer")` | An SF Symbol on glass. |
+| `.image(Image("mascot"))` | Your image, with no glass. For a `UIImage`, use `Image(uiImage:)`. |
+
+```swift
+RootView().logDock(icon: .lifebuoy)                                  // SwiftUI
+
+let dock = FloatingDockController.logDock(icon: .lifebuoy)           // UIKit
+```
+
+The panel header shows the same icon. Give `headerIcon` to show a different one. The header of a gauge dock shows a symbol that follows the layout, unless you give `headerIcon`.
+
 ### Custom button
 
 Add a `label` closure to show your own view in place of the default button. The closure receives a `FloatingDockButtonState` with the live state of the button:
@@ -207,7 +229,7 @@ Add a `label` closure to show your own view in place of the default button. The 
 | `isIdle` | `true` after the button fades because nobody used it. |
 
 ```swift
-.floatingDock(title: "Pool Toys", systemImage: "bird.fill") {
+.floatingDock(title: "Pool Toys", headerIcon: .symbol("bird.fill")) {
     DockTool("Toys", systemImage: "bird.fill") { ToysPanel() }
 } label: { state in
     Image("duck")
@@ -219,9 +241,9 @@ Add a `label` closure to show your own view in place of the default button. The 
 }
 ```
 
-In UIKit, call `setButtonLabel(_:)` on the controller. Call `removeButtonLabel()` to show the default button again.
+In UIKit, call `setButtonLabel(_:)` on the controller. Call `removeButtonLabel()` to show the `icon` again.
 
-The dock keeps the drag, the edge snapping, and the tap. The label does not receive touches, and it can draw outside the button. The touch area is `buttonSize`, and it is never smaller than 44 points. VoiceOver reads the `title`. The label gets the `tint` of the configuration.
+The dock keeps the drag, the edge snapping, and the tap. The label does not receive touches, and it can draw outside the button. The touch area is `buttonSize`, and it is never smaller than 44 points. VoiceOver reads the `title`. The panel header shows `headerIcon`. The label gets the `tint` of the configuration.
 
 ### More than one dock
 
@@ -275,19 +297,13 @@ Fold         Vertical at x 476 pt (estimated)      ┘
 
 Use `sections:` to show fewer rows, for example `.gaugeDock(sections: [.window, .sizeClasses])`.
 
-### Icon
+### Gauge icon
 
 <img src="Sources/GaugeDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="GaugeDock icon: a duck behind a corner ruler" width="44" align="right">
 
-The button shows the GaugeDock duck, with no background. Give `systemImage` to show a symbol in the default button instead:
+The button shows the GaugeDock duck. To change it, give an `icon`, for example `.gaugeDock(icon: .symbol("ruler"))`. See [Icon](#icon).
 
-```swift
-RootView().gaugeDock(systemImage: "ruler")                         // SwiftUI
-
-let dock = FloatingDockController.gaugeDock(gauge, systemImage: "ruler")   // UIKit
-```
-
-To show your own view in place of the default button, add a `label` closure. It works as in [Custom button](#custom-button). When you use a label, `systemImage` shows in the panel header.
+To show your own view in place of the default button, add a `label` closure. It works as in [Custom button](#custom-button).
 
 ```swift
 RootView().gaugeDock { state in
@@ -378,7 +394,7 @@ self.dock = dock
 
 <img src="Sources/LogDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="LogDock icon: a duck above a console with log rows" width="44" align="right">
 
-The button shows the LogDock duck, with no background. Give `systemImage` to show a symbol in the default button instead, for example `.logDock(systemImage: "ladybug")`.
+The button shows the LogDock duck. To change it, give an `icon`, for example `.logDock(icon: .symbol("ladybug"))`. See [Icon](#icon).
 
 The panel shows the newest entry first:
 
@@ -390,7 +406,7 @@ The panel shows the newest entry first:
 To add the logs to a dock that you already have, use `DockTool.logs()`:
 
 ```swift
-.floatingDock(title: "Dev Tools", systemImage: "wrench.and.screwdriver") {
+.floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver")) {
     DockTool.logs()
     DockTool.appearance()
 }

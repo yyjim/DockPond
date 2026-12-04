@@ -143,6 +143,9 @@ extension View {
     /// With more than one tool, `panelStyle` sets whether the panel shows them as
     /// tabs or as collapsible sections. `actions` always appear in the panel header.
     ///
+    /// The button and the panel header show `icon`. Give `headerIcon` to show a
+    /// different icon in the header.
+    ///
     /// Apply it to the root view of a scene. Use `isEnabled` to decide at setup
     /// whether the dock exists, for example only in debug builds. A scene can
     /// show more than one dock; give each its own `configuration.id`.
@@ -153,7 +156,8 @@ extension View {
     public func floatingDock<Actions: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         panelStyle: FloatingDockPanelStyle = .tabs,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @DockToolBuilder tools: () -> [DockTool],
@@ -162,7 +166,8 @@ extension View {
         installDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             panelStyle: panelStyle,
             configuration: configuration,
             tools: tools(),
@@ -174,7 +179,8 @@ extension View {
     public func floatingDock(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         panelStyle: FloatingDockPanelStyle = .tabs,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @DockToolBuilder tools: () -> [DockTool]
@@ -182,7 +188,8 @@ extension View {
         floatingDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             panelStyle: panelStyle,
             configuration: configuration,
             tools: tools
@@ -195,7 +202,8 @@ extension View {
     public func floatingDock<Content: View, Actions: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @ViewBuilder content: () -> Content,
         @ViewBuilder actions: () -> Actions
@@ -203,7 +211,8 @@ extension View {
         floatingDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             configuration: configuration,
             content: content,
             actions: actions,
@@ -214,14 +223,16 @@ extension View {
     public func floatingDock<Content: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @ViewBuilder content: () -> Content
     ) -> some View {
         floatingDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             configuration: configuration,
             content: content
         ) {
@@ -236,13 +247,13 @@ extension View {
     /// panel opens. The dock keeps the drag, the edge snapping, and the tap. The
     /// label does not receive touches.
     ///
-    /// VoiceOver reads `title`. `systemImage` shows in the panel header. The touch
+    /// VoiceOver reads `title`. `headerIcon` shows in the panel header. The touch
     /// area is `configuration.buttonSize`, and never less than 44 points. The label
     /// can draw outside that area.
     public func floatingDock<Actions: View, Label: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        headerIcon: FloatingDockIcon = .lifebuoy,
         panelStyle: FloatingDockPanelStyle = .tabs,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @DockToolBuilder tools: () -> [DockTool],
@@ -252,7 +263,8 @@ extension View {
         installDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: headerIcon,
+            headerIcon: nil,
             panelStyle: panelStyle,
             configuration: configuration,
             tools: tools(),
@@ -264,7 +276,7 @@ extension View {
     public func floatingDock<Label: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        headerIcon: FloatingDockIcon = .lifebuoy,
         panelStyle: FloatingDockPanelStyle = .tabs,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @DockToolBuilder tools: () -> [DockTool],
@@ -273,7 +285,7 @@ extension View {
         floatingDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            headerIcon: headerIcon,
             panelStyle: panelStyle,
             configuration: configuration,
             tools: tools,
@@ -287,7 +299,7 @@ extension View {
     public func floatingDock<Content: View, Actions: View, Label: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        headerIcon: FloatingDockIcon = .lifebuoy,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @ViewBuilder content: () -> Content,
         @ViewBuilder actions: () -> Actions,
@@ -296,7 +308,8 @@ extension View {
         floatingDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: headerIcon,
+            headerIcon: nil,
             configuration: configuration,
             content: content,
             actions: actions,
@@ -307,7 +320,7 @@ extension View {
     public func floatingDock<Content: View, Label: View>(
         isEnabled: Bool = true,
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        headerIcon: FloatingDockIcon = .lifebuoy,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @ViewBuilder content: () -> Content,
         @ViewBuilder label: @escaping @MainActor (FloatingDockButtonState) -> Label
@@ -315,7 +328,7 @@ extension View {
         floatingDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            headerIcon: headerIcon,
             configuration: configuration,
             content: content,
             actions: { EmptyView() },
@@ -326,7 +339,8 @@ extension View {
     package func floatingDock<Content: View, Actions: View, Label: View>(
         isEnabled: Bool,
         title: String,
-        systemImage: String,
+        icon: FloatingDockIcon,
+        headerIcon: FloatingDockIcon?,
         configuration: FloatingDockConfiguration,
         @ViewBuilder content: () -> Content,
         @ViewBuilder actions: () -> Actions,
@@ -335,10 +349,11 @@ extension View {
         installDock(
             isEnabled: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             panelStyle: .tabs,
             configuration: configuration,
-            tools: [DockTool(title, systemImage: systemImage, content: content)],
+            tools: [DockTool(title, systemImage: icon.toolSymbol, content: content)],
             actions: AnyView(actions()),
             label: label.map { DockButtonLabel($0) }
         )
@@ -347,7 +362,8 @@ extension View {
     private func installDock(
         isEnabled: Bool,
         title: String,
-        systemImage: String,
+        icon: FloatingDockIcon,
+        headerIcon: FloatingDockIcon?,
         panelStyle: FloatingDockPanelStyle,
         configuration: FloatingDockConfiguration,
         tools: [DockTool],
@@ -359,7 +375,8 @@ extension View {
                 content: DockContent(
                     isPresented: isEnabled,
                     title: title,
-                    systemImage: systemImage,
+                    icon: icon,
+                    headerIcon: headerIcon,
                     panelStyle: panelStyle,
                     tools: tools,
                     actions: actions,
@@ -383,12 +400,21 @@ struct DockButtonLabel {
 struct DockContent {
     var isPresented = false
     var title = ""
-    var systemImage = ""
+    var icon = FloatingDockIcon.lifebuoy
+    /// `nil` shows `icon` in the header.
+    var headerIcon: FloatingDockIcon?
     var panelStyle = FloatingDockPanelStyle.tabs
     var tools: [DockTool] = []
     var actions = AnyView(EmptyView())
     var label: DockButtonLabel?
     var panelBackground = FloatingDockPanelBackground.regular
+
+    /// Replaces the glass button. A custom label has priority over the icon.
+    var buttonLabel: DockButtonLabel? {
+        if let label { return label }
+        guard case let .image(image) = icon.kind else { return nil }
+        return DockButtonLabel { _ in image.resizable().scaledToFit() }
+    }
 }
 
 @MainActor

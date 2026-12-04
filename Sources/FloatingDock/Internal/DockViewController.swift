@@ -103,8 +103,10 @@ final class DockViewController: UIViewController {
         }
     }
 
-    func updateButton(title: String, systemImage: String) {
-        button.setSymbol(systemImage)
+    func updateButton(title: String, icon: FloatingDockIcon) {
+        if case let .symbol(name) = icon.kind {
+            button.setSymbol(name)
+        }
         button.accessibilityLabel = title
     }
 

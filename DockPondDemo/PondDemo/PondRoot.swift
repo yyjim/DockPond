@@ -120,7 +120,7 @@ struct PondRoot: View {
         .layoutGauge(gauge)
         .floatingDock(
             title: "Lifeguard",
-            systemImage: "lifepreserver",
+            headerIcon: .symbol("lifepreserver"),
             panelStyle: .sections,
             configuration: FloatingDockConfiguration(
                 id: "lifeguard",

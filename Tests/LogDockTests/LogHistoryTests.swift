@@ -94,5 +94,13 @@ import UIKit
         let dock = FloatingDockController.logDock()
         #expect(dock.title == "Logs")
         #expect(dock.tools.map(\.id) == ["logs"])
+        #expect(dock.icon == .log)
+    }
+
+    @MainActor
+    @Test func overridesTheLogDockIcon() {
+        let dock = FloatingDockController.logDock(icon: .lifebuoy)
+        #expect(dock.icon == .lifebuoy)
+        #expect(dock.headerIcon == nil)
     }
 }

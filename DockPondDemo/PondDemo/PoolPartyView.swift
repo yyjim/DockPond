@@ -52,7 +52,7 @@ struct PoolPartyView: View {
         .toolbar(.hidden, for: .navigationBar)
         .floatingDock(
             title: "Pool Toys",
-            systemImage: "figure.pool.swim",
+            headerIcon: .symbol("figure.pool.swim"),
             panelStyle: .tabs,
             configuration: FloatingDockConfiguration(
                 id: "pool-toys",

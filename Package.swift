@@ -15,7 +15,7 @@ let package = Package(
         .package(url: "https://github.com/swiftlang/swift-syntax.git", "600.0.0"..<"700.0.0")
     ],
     targets: [
-        .target(name: "FloatingDock"),
+        .target(name: "FloatingDock", resources: [.process("Resources")]),
         .target(name: "GaugeDock", dependencies: ["FloatingDock"], resources: [.process("Resources")]),
         .target(
             name: "LogDock",
