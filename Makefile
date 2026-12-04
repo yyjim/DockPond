@@ -5,7 +5,7 @@ XCODEBUILD := xcodebuild -quiet -skipMacroValidation -skipPackagePluginValidatio
 .PHONY: help test test-macros test-gem demo-build demo-test lint format verify
 
 help:
-	@echo "make test         Unit tests of the three libraries (iOS Simulator)"
+	@echo "make test         Unit tests of the libraries (iOS Simulator)"
 	@echo "make test-macros  TweakDock macro tests (macOS)"
 	@echo "make test-gem     tweakdock gem tests"
 	@echo "make demo-build   Build the PondDemo app"

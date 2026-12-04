@@ -52,7 +52,7 @@ In Xcode, select **File > Add Package Dependencies**, and enter the repository U
 
 ### Agent skill
 
-The `dockpond` plugin teaches coding agents to add and use the three libraries. To install it in Claude Code, run:
+The `dockpond` plugin teaches coding agents to add and use the libraries. To install it in Claude Code, run:
 
 ```
 /plugin install dockpond --marketplace yyjim/DockPond
@@ -506,16 +506,10 @@ SwiftUIDemo and UIKitDemo adapt their layout to the iPhone Duo hinge. Run them o
 
 ## Development
 
-Run the unit tests of the three libraries on iOS:
-
 ```sh
-xcodebuild test -scheme DockPond -destination 'platform=iOS Simulator,name=iPhone Duo' -skipMacroValidation
-```
-
-The TweakDock macro tests run only on macOS:
-
-```sh
-xcodebuild test -scheme TweakDockMacros -destination 'platform=macOS' -skipMacroValidation
+make help     # show all commands
+make test     # run the unit tests on an iOS Simulator
+make verify   # run all checks, but not the UI tests
 ```
 
 ### Swift tooling

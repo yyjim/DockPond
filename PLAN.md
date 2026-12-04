@@ -23,6 +23,8 @@ This file records the decisions, the current status, and the next steps for Dock
 | `DockPondDemo/TweakDemoUITests` | UI tests for the TweakDock demo. |
 | `DockPondDemo/Shared` | Types that both demo apps compile: `HingeState`, `FoldAxis`, `Posture`. |
 | `DockPondDemo/SwiftUIDemoUITests` | UI tests for the SwiftUI demo. |
+| `gems/tweakdock` | The Ruby gem that generates experiments from YAML. |
+| `plugins/dockpond` | The agent skill for apps that use DockPond. |
 
 ## Decisions
 
@@ -83,9 +85,8 @@ This file records the decisions, the current status, and the next steps for Dock
 - Use the Xcode MCP tools (`BuildProject`, `RunSomeTests`) when possible.
 - Run the UI tests on the "iPhone Duo" simulator (iOS 27.1). Tests that need a hinge skip on other devices.
 - Run only the tests that a change affects.
-- Package unit tests: `xcodebuild test -scheme DockPond -destination 'platform=iOS Simulator,name=iPhone Duo' -skipMacroValidation`.
+- Run `make help` to see the test commands.
 - Do not use the `DockPond-Package` scheme. It includes the macro tests, which cannot load on iOS.
-- Macro tests: `xcodebuild test -scheme TweakDockMacros -destination 'platform=macOS' -skipMacroValidation`.
 - The shared `DockPond` and `TweakDockMacros` schemes are in `.swiftpm/xcode/xcshareddata/xcschemes`.
 
 ## Status

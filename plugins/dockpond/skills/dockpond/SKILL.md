@@ -5,47 +5,42 @@ description: Adds and uses the DockPond Swift package in an iOS app. FloatingDoc
 
 # DockPond
 
-DockPond is a Swift package with three libraries. This skill matches DockPond 0.6.x.
-Requirements: iOS 17 or later, Swift 6. The hinge values need iOS 27.1 or later.
+This skill helps you select a library and prevent common mistakes. The API and the examples are in the DockPond guides.
 
 ## Select the library
 
-| The user wants | Library | Reference |
+| The user wants | Library | Guide |
 | --- | --- | --- |
-| A floating button that opens a panel of debug tools or actions | FloatingDock | [floating-dock.md](references/floating-dock.md) |
-| Window size, size classes, safe area, orientation, scale, or hinge facts, on screen or in code | GaugeDock | [gauge-dock.md](references/gauge-dock.md) |
-| Values to change at runtime from a debug screen | TweakDock | [tweak-dock.md](references/tweak-dock.md) |
-| A/B test variants from Firebase Remote Config or a YAML file | TweakDock + the `tweakdock` gem | [experiments.md](references/experiments.md) |
+| A floating button that opens a panel of debug tools or actions | FloatingDock | `README.md`, section "FloatingDock" |
+| Window size, size classes, safe area, orientation, scale, or hinge facts, on screen or in code | GaugeDock | `README.md`, section "GaugeDock" |
+| Values to change at runtime from a debug screen | TweakDock | `README.md`, section "TweakDock" |
+| A/B test variants from Firebase Remote Config | TweakDock | `docs/TweakDockSources.md` |
+| A/B test variants from a YAML file | TweakDock and the `tweakdock` gem | `gems/tweakdock/README.md` |
 
-Read only the reference that you need. The libraries work together: a dock can show a GaugeDock tool and open the tweaks UI from an action.
+## Read the guide
 
-## Install
+Read the guide before you write code. Do not guess the API.
 
-1. Examine how the app gets packages: an Xcode project, a `Package.swift`, XcodeGen, or Tuist.
-2. Add the package with the latest version: `.package(url: "https://github.com/yyjim/DockPond", from: "0.6.0")`.
-3. Add only the products that the user needs: `FloatingDock`, `GaugeDock`, `TweakDock`. `GaugeDock` brings `FloatingDock`.
-4. TweakDock uses a Swift macro. Xcode asks the user to trust the `TweakDockMacros` plugin. On the command line, give `-skipMacroValidation` to `xcodebuild`.
+1. If the app already uses DockPond, read the guide in the package checkout. It agrees with the version that the app uses.
+   - Xcode: `~/Library/Developer/Xcode/DerivedData/<project>/SourcePackages/checkouts/DockPond`
+   - SwiftPM: `.build/checkouts/DockPond`
+2. If there is no checkout, read the guide at `https://raw.githubusercontent.com/yyjim/DockPond/main/<path>`.
+   The README section "Install" has the package URL and the latest version.
+3. If the guide does not show a type or an option, read `Sources/<library>` in the checkout.
 
-## Rules that agents often break
+## Common mistakes
 
-- Apply `.floatingDock` or `.gaugeDock` one time, to the root view of the scene. Do not apply it to a child view or to each screen.
-- The dock panel is not in the view hierarchy of the app. It does not get custom environment values or environment objects. Give the tool view an `@Observable` model.
-- In UIKit, keep a strong reference to `FloatingDockController`. Install it in `scene(_:willConnectTo:options:)`.
-- A UIKit tool view must calculate its size with Auto Layout.
+- Apply `.floatingDock` or `.gaugeDock` one time, to the root view of the scene. Do not apply it to each screen.
+- The panel does not get custom environment values or environment objects. Give the tool view an `@Observable` model.
+- In UIKit, keep a strong reference to `FloatingDockController`.
 - Give each dock its own `id` when the app has more than one dock.
-- Show debug docks and tweaks only in debug builds:
-  - Set `isEnabled: false` on the dock in release builds.
-  - Set `TweakStore.shared.isEnabled = false`, and the same for each custom store, in release builds.
-- Do not edit, format, or lint a file that the `tweakdock` gem generates. Change the YAML file, and run `bundle exec tweakdock generate`.
-- Do not use `.floatingDock` on macOS, watchOS, or tvOS targets. DockPond is iOS only.
+- In release builds, disable each dock and each `TweakStore`, also the custom stores.
+- Do not edit, format, or lint a Swift file that the `tweakdock` gem generates. Change the YAML file, and generate it again.
+- On the command line, give `-skipMacroValidation` to `xcodebuild` when the app uses TweakDock.
 
 ## Verify
 
 1. Build the app for an iOS Simulator.
-2. In a UI test, find the dock with the accessibility identifiers `FloatingDock.<id>.button` and `FloatingDock.<id>.panel`. The default `id` is `"default"`, and `"gauge"` for a gauge dock.
-3. To set the start position of the button in a UI test, give the launch arguments `-FloatingDock.<id>.edge leading` and `-FloatingDock.<id>.fraction 0.2`.
-4. To test an experiment variant without the UI, give the launch argument `-tweak.<key> <value>`, for example `-tweak.exp_paywall B`.
-
-## More
-
-The full guide is the README: https://github.com/yyjim/DockPond#readme
+2. In a UI test, find the dock with the accessibility identifiers `FloatingDock.<id>.button` and `FloatingDock.<id>.panel`. The default `id` is `default`, and `gauge` for a gauge dock.
+3. To set the start position of the button, give the launch arguments `-FloatingDock.<id>.edge leading` and `-FloatingDock.<id>.fraction 0.2`.
+4. To test an experiment variant, give the launch argument `-tweak.<key> <value>`, for example `-tweak.exp_paywall B`.
