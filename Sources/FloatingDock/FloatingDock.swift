@@ -422,5 +422,6 @@ struct DockContent {
 final class DockModel {
     var content = DockContent()
     var presentationCount = 0
+    var isPanelOpen = false
     @ObservationIgnored weak var scene: UIWindowScene?
 }

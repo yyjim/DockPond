@@ -38,6 +38,7 @@ public enum LogSystem {
     /// Call this at launch. A later call replaces the configuration. Before the first call, `Log` uses the default `LogConfiguration`.
     public static func bootstrap(_ newConfiguration: LogConfiguration) {
         configuration.withLock { $0 = newConfiguration }
+        LogHistory.shared.trim(to: newConfiguration.historyLimit)
     }
 
     static func log(
@@ -75,12 +76,10 @@ public enum LogSystem {
     private static func writeToConsole(_ entry: LogEntry, isRedacted: Bool) {
         let logger = Logger(subsystem: subsystem, category: entry.category ?? "default")
         let type = entry.level.osLogType
-        let prefix = "\(entry.level.mark) \(entry.categoryPrefix)"
-        let location = entry.locationSuffix
         if isRedacted {
-            logger.log(level: type, "\(prefix, privacy: .public)\(entry.message, privacy: .private)\(location, privacy: .public)")
+            logger.log(level: type, "\(entry.linePrefix, privacy: .public)\(entry.message, privacy: .private)")
         } else {
-            logger.log(level: type, "\(prefix, privacy: .public)\(entry.message, privacy: .public)\(location, privacy: .public)")
+            logger.log(level: type, "\(entry.linePrefix, privacy: .public)\(entry.message, privacy: .public)")
         }
     }
 }

@@ -103,6 +103,7 @@ struct DockPanel: View {
         .environment(\.backgroundMaterial, content.panelBackground.vibrancyMaterial)
         .environment(\.floatingDockScene, model.scene)
         .environment(\.dockPresentationCount, model.presentationCount)
+        .environment(\.isDockPanelOpen, model.isPanelOpen)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("FloatingDock.\(id).panel")
     }

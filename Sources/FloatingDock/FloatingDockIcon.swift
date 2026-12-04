@@ -27,10 +27,14 @@ public struct FloatingDockIcon: Equatable, Sendable {
         FloatingDockIcon(kind: .image(image))
     }
 
+    package var symbolName: String? {
+        guard case let .symbol(name) = kind else { return nil }
+        return name
+    }
+
     /// `DockTool` can show only a symbol.
     var toolSymbol: String {
-        guard case let .symbol(name) = kind else { return "square.grid.2x2.fill" }
-        return name
+        symbolName ?? "square.grid.2x2.fill"
     }
 }
 

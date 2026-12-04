@@ -368,8 +368,8 @@ Each line starts with a level mark and the category:
 ```
 ⬜ Volume: 0.5
 🟦 [Music] Playlist loaded
-🟨 [Store] No products (MyApp/Store.swift:42)
-🟥 [Store] Purchase failed: timeout (MyApp/Store.swift:57)
+🟨 [Store] (MyApp/Store.swift:42) No products
+🟥 [Store] (MyApp/Store.swift:57) Purchase failed: timeout
 ```
 
 | Option | Default | Use |
@@ -380,7 +380,7 @@ Each line starts with a level mark and the category:
 | `historyLimit` | `500` | The number of latest entries that stay in memory for the log dock. `0` keeps none. The messages are not redacted. |
 | `handler` | `nil` | Receives each `LogEntry`, for example to send errors to a crash reporter. The message is not redacted. |
 
-Warnings and errors add the file and line of the call, because Xcode links each line to LogDock and not to the caller.
+Warnings and errors add the file and line of the call, because Xcode links each line to LogDock and not to the caller. The location is before the message, because the system log cuts the end of a long line.
 
 ### Show the logs in the app
 

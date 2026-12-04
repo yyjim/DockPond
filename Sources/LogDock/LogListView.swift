@@ -1,4 +1,5 @@
 #if os(iOS)
+import FloatingDock
 import SwiftUI
 import UIKit
 
@@ -8,6 +9,7 @@ import UIKit
 public struct LogListView: View {
     private let history: LogHistory
     private let listHeight: CGFloat?
+    @Environment(\.isDockPanelOpen) private var isDockPanelOpen
     @State private var records: [LogRecord] = []
     @State private var filter = LogFilter()
 
@@ -44,7 +46,8 @@ public struct LogListView: View {
             .frame(maxWidth: .infinity)
             .background(Color.console, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .task {
+        .task(id: isDockPanelOpen) {
+            guard isDockPanelOpen else { return }
             for await _ in history.changes() {
                 records = history.records
                 // Many logs in a short time give one update.
@@ -153,6 +156,8 @@ private struct LevelButton: View {
                 LevelMark(level: level)
                 Text("\(count)")
                     .font(.caption2.monospacedDigit().bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
             }
             .padding(.horizontal, 6)
             .padding(.vertical, 5)

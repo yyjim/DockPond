@@ -19,8 +19,10 @@ extension LogEntry {
     }
 
     /// Xcode links each line to LogDock and not to the caller, so warnings and errors include their location.
-    var locationSuffix: String {
-        level >= .warning ? " (\(file):\(line))" : ""
+    /// The system log cuts the end of a long line, so the location is before the message.
+    var linePrefix: String {
+        let location = level >= .warning ? "(\(file):\(line)) " : ""
+        return "\(level.mark) \(categoryPrefix)\(location)"
     }
 
     var time: String {
@@ -29,6 +31,6 @@ extension LogEntry {
 
     /// The line of the console, with the time.
     var text: String {
-        "\(time) \(level.mark) \(categoryPrefix)\(message)\(locationSuffix)"
+        "\(time) \(linePrefix)\(message)"
     }
 }

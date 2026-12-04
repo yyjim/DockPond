@@ -34,8 +34,13 @@ final class LogHistory: Sendable {
     }
 
     func clear() {
+        trim(to: 0)
+    }
+
+    /// Keeps only the latest entries, up to `limit`.
+    func trim(to limit: Int) {
         let observers = state.withLock { state in
-            state.records.removeAll()
+            state.records.removeFirst(max(0, state.records.count - max(0, limit)))
             return Array(state.observers.values)
         }
         observers.forEach { $0.yield() }

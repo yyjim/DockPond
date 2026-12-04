@@ -68,7 +68,7 @@ extension FloatingDockController {
             dock?.headerIcon = headerIcon ?? .symbol(snapshot.symbol)
         }
         dock.tools = [
-            DockTool(dock.title, systemImage: gauge.snapshot.symbol) {
+            DockTool(dock.title, systemImage: headerIcon?.symbolName ?? gauge.snapshot.symbol) {
                 GaugeDockContent(gauge: gauge, sections: sections, observation: observation)
             }
         ]

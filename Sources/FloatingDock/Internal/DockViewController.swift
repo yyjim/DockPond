@@ -131,6 +131,7 @@ final class DockViewController: UIViewController {
     func setExpanded(_ expanded: Bool, animated: Bool = true) {
         guard isViewLoaded, expanded != isExpanded else { return }
         isExpanded = expanded
+        model.isPanelOpen = expanded
         expansionChangeCount += 1
         let change = expansionChangeCount
         updateLabelState { $0.isExpanded = expanded; $0.isIdle = false }

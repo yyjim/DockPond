@@ -27,6 +27,20 @@ import UIKit
         #expect(history.records.map(\.id) == [1])
     }
 
+    @Test func trimKeepsTheLatestEntriesAndSendsAChange() async {
+        let history = LogHistory()
+        for index in 0..<3 {
+            history.append(entry("\(index)"), limit: 3)
+        }
+        var changes = history.changes().makeAsyncIterator()
+        await changes.next()
+        history.trim(to: 2)
+        await changes.next()
+        #expect(history.records.map(\.entry.message) == ["1", "2"])
+        history.trim(to: -1)
+        #expect(history.records.isEmpty)
+    }
+
     @Test func sendsOneChangeForManyEntries() async {
         let history = LogHistory()
         var changes = history.changes().makeAsyncIterator()
@@ -70,7 +84,7 @@ import UIKit
 
     @Test func copiesTheConsoleLineWithTheTime() {
         let text = entry("Purchase failed", level: .error, category: "Store").text
-        #expect(text.wholeMatch(of: /\d{2}:\d{2}:\d{2} 🟥 \[Store\] Purchase failed \(App\/File\.swift:7\)/) != nil)
+        #expect(text.wholeMatch(of: /\d{2}:\d{2}:\d{2} 🟥 \[Store\] \(App\/File\.swift:7\) Purchase failed/) != nil)
     }
 
     @MainActor

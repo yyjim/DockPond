@@ -23,6 +23,16 @@ struct GaugeDockIconTests {
         #expect(dock.headerIcon == .lifebuoy)
     }
 
+    @Test func showsTheHeaderSymbolOnTheTool() {
+        let gauge = LayoutGauge()
+        func toolSymbol(_ headerIcon: FloatingDockIcon?) -> String? {
+            FloatingDockController.gaugeDock(gauge, headerIcon: headerIcon).tools.first?.systemImage
+        }
+        #expect(toolSymbol(.symbol("ruler")) == "ruler")
+        #expect(toolSymbol(.lifebuoy) == gauge.snapshot.symbol)
+        #expect(toolSymbol(nil) == gauge.snapshot.symbol)
+    }
+
     @Test func overridesOnlyTheIcon() {
         let gauge = LayoutGauge()
         let dock = FloatingDockController.gaugeDock(gauge, icon: .lifebuoy)
