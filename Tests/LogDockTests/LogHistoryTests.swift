@@ -82,6 +82,11 @@ import UIKit
         #expect(LogFilter(category: "Music").categories(in: []) == ["Music"])
     }
 
+    @Test(arguments: [(0, "0"), (999, "999"), (1000, "1K"), (1234, "1.2K"), (12345, "12K")])
+    func shortensLargeCounts(count: Int, text: String) {
+        #expect(count.compactText == text)
+    }
+
     @Test func copiesTheConsoleLineWithTheTime() {
         let text = entry("Purchase failed", level: .error, category: "Store").text
         #expect(text.wholeMatch(of: /\d{2}:\d{2}:\d{2} 🟥 \[Store\] \(App\/File\.swift:7\) Purchase failed/) != nil)

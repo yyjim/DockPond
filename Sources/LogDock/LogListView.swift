@@ -83,6 +83,8 @@ public struct LogListView: View {
             .disabled(records.isEmpty)
         }
         .buttonStyle(.borderless)
+        // Larger text does not fit in the width of the panel.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     private var categoryMenu: some View {
@@ -126,6 +128,13 @@ struct LogFilter: Equatable {
     }
 }
 
+extension Int {
+    /// For example `1.2K`. The panel text is English, so the number is also English.
+    var compactText: String {
+        formatted(.number.notation(.compactName).locale(Locale(identifier: "en_US")))
+    }
+}
+
 private struct ToolbarIcon: View {
     let title: String
     let systemImage: String
@@ -152,23 +161,30 @@ private struct LevelButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
-                LevelMark(level: level)
-                Text("\(count)")
-                    .font(.caption2.monospacedDigit().bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 5)
-            .background(.quaternary, in: Capsule())
-            .opacity(isOn ? 1 : 0.35)
-            .frame(minHeight: 32)
-            .contentShape(.rect)
+            Text(count.compactText)
+                .font(.caption2.monospacedDigit().bold())
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(isOn ? AnyShapeStyle(.black.opacity(0.85)) : AnyShapeStyle(.secondary))
+                .padding(.horizontal, 5)
+                .padding(.vertical, 5)
+                .frame(minWidth: 36, maxWidth: 44)
+                .background(isOn ? level.color : .clear, in: Capsule())
+                .overlay {
+                    Capsule().strokeBorder(outline, lineWidth: isOn ? 0.5 : 1.5)
+                }
+                .frame(minHeight: 32)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(level.title), \(count)")
         .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    private var outline: Color {
+        if isOn { return .black.opacity(0.2) }
+        // White does not show on a light panel.
+        return level == .debug ? .gray : level.color
     }
 }
 
