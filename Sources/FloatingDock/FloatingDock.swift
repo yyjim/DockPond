@@ -30,6 +30,9 @@ public struct FloatingDockConfiguration {
     /// is `true`, the panel then docks to the nearest edge, as the button does.
     /// If it is `false`, the panel stays where the user releases it.
     public var panelSnapsToEdge: Bool
+    /// The width of the panel, if the screen has space for it. `.infinity` uses all the available width.
+    /// A value below 300 gives 300.
+    public var panelMaxWidth: CGFloat
 
     public init(
         id: String = "default",
@@ -42,7 +45,8 @@ public struct FloatingDockConfiguration {
         windowLevel: UIWindow.Level = .alert + 1,
         tint: Color = .primary,
         panelBackground: FloatingDockPanelBackground = .regular,
-        panelSnapsToEdge: Bool = true
+        panelSnapsToEdge: Bool = true,
+        panelMaxWidth: CGFloat = 340
     ) {
         self.id = id
         self.initialEdge = initialEdge
@@ -55,6 +59,11 @@ public struct FloatingDockConfiguration {
         self.tint = tint
         self.panelBackground = panelBackground
         self.panelSnapsToEdge = panelSnapsToEdge
+        self.panelMaxWidth = panelMaxWidth
+    }
+
+    func panelWidth(in availableWidth: CGFloat) -> CGFloat {
+        min(max(panelMaxWidth, 300), availableWidth)
     }
 }
 

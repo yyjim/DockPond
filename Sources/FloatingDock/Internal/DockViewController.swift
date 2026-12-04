@@ -37,7 +37,6 @@ final class DockViewController: UIViewController {
     /// How far a release velocity throws the button or the panel, in seconds.
     /// SwiftUI's `predictedEndTranslation` throws the panel much farther.
     private let releaseThrow: CGFloat = 0.12
-    private let panelMaxWidth: CGFloat = 340
     private var buttonSize: CGSize { CGSize(width: configuration.buttonSize, height: configuration.buttonSize) }
 
     init(model: DockModel, configuration: FloatingDockConfiguration) {
@@ -181,7 +180,7 @@ final class DockViewController: UIViewController {
 
     private func layoutPanel() {
         let area = dockingArea
-        let width = min(panelMaxWidth, area.width)
+        let width = configuration.panelWidth(in: area.width)
         let fitting = panelHost.sizeThatFits(in: CGSize(width: width, height: area.height))
         let size = CGSize(width: width, height: min(fitting.height, area.height))
 

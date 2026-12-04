@@ -113,6 +113,7 @@ Use `FloatingDockConfiguration` to change the dock. The dock reads it one time, 
 | `tint` | `.primary` | The tint of the panel: its actions, its element controls, and the tool content. A view keeps its own tint if it sets one. |
 | `panelBackground` | `.regular` | How much of the app shows through the panel. `.translucent` uses a thinner blur. `.plain` uses the system background color with no blur. Add `.opacity(_:)` to any of them, for example `.translucent.opacity(0.7)`. A SwiftUI dock follows later changes to this option. In UIKit, set `panelBackground` of the controller. |
 | `panelSnapsToEdge` | `true` | Docks the panel to the nearest edge after the user moves it. If it is `false`, the panel stays where the user releases it. A drag of less than 10 points does not move the panel. |
+| `panelMaxWidth` | `340` | The width of the panel, if the screen has space for it. `.infinity` uses all the available width. A value below 300 gives 300. |
 
 ### Tools
 
@@ -402,6 +403,12 @@ The panel shows the newest entry first:
 - The filter menu selects one category.
 - The copy button copies the entries that show. Touch and hold an entry to copy only that entry.
 - The clear button removes the entries from memory. It does not change the system log.
+
+To show longer lines on a wide screen, make the panel wider:
+
+```swift
+.logDock(configuration: FloatingDockConfiguration(id: "log", panelMaxWidth: 500))
+```
 
 To add the logs to a dock that you already have, use `DockTool.logs()`:
 
