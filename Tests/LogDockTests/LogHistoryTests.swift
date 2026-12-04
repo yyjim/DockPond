@@ -84,6 +84,11 @@ import UIKit
         #expect((220...260).contains(size.height))
     }
 
+    @Test func hasA44PointIcon() throws {
+        let icon = try #require(UIImage(named: "DockIcon", in: .logDock, compatibleWith: nil))
+        #expect(icon.size == CGSize(width: 44, height: 44))
+    }
+
     @MainActor
     @Test func createsALogDock() {
         let dock = FloatingDockController.logDock()

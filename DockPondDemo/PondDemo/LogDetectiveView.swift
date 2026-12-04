@@ -51,17 +51,14 @@ struct LogDetectiveView: View {
                 id: "log-detective",
                 initialEdge: .leading,
                 initialPosition: 0.3,
-                buttonSize: 64,
                 tint: .bill
             )
-        ) { state in
-            DetectiveLabel(state: state)
-        }
+        )
     }
 
     private var tip: some View {
         Text(
-            "Tap the detective float to read the logs. Tap a level in its panel to hide it. The Xcode console shows the same lines."
+            "Tap the duck with the console to read the logs. Tap a level in its panel to hide it. The Xcode console shows the same lines."
         )
         .font(.system(size: 14, weight: .semibold, design: .rounded))
         .fixedSize(horizontal: false, vertical: true)

@@ -563,14 +563,12 @@ final class DockButton: UIView {
 
     init(id: String) {
         super.init(frame: .zero)
-        layer.cornerRadius = 16
         layer.cornerCurve = .continuous
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.25
         layer.shadowRadius = 8
         layer.shadowOffset = CGSize(width: 0, height: 3)
 
-        blur.layer.cornerRadius = 16
         blur.layer.cornerCurve = .continuous
         blur.clipsToBounds = true
         blur.isUserInteractionEnabled = false
@@ -600,11 +598,13 @@ final class DockButton: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         blur.frame = bounds
+        layer.cornerRadius = bounds.width * 0.27
+        blur.layer.cornerRadius = layer.cornerRadius
         let ringSide = bounds.width * 0.66
         ring.bounds.size = CGSize(width: ringSide, height: ringSide)
         ring.center = CGPoint(x: bounds.midX, y: bounds.midY)
         ring.layer.cornerRadius = ringSide / 2
-        imageView.frame = ring.frame.insetBy(dx: 8, dy: 8)
+        imageView.frame = ring.frame.insetBy(dx: ringSide * 0.2, dy: ringSide * 0.2)
         labelView?.frame = bounds
     }
 

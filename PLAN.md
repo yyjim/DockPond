@@ -55,6 +55,8 @@ This file records the decisions, the current status, and the next steps for Dock
 - GaugeDock shows device facts only. The app makes layout decisions.
 - iOS does not give the fold position. GaugeDock estimates it: the fold crosses the middle of the longer screen edge. The UI labels it "estimated".
 - The fold section shows only on a device with a hinge.
+- GaugeDock and LogDock each have a 44 pt duck icon with a transparent background. The button shows only the icon, and not the glass of the default button. An app can give `systemImage` to get the default button.
+- The default `buttonSize` is 44 pt, the same as the icons and the minimum touch area. It was 60 pt, which covered too much of the app.
 
 ### LogDock
 

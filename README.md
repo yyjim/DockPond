@@ -106,7 +106,7 @@ Use `FloatingDockConfiguration` to change the dock. The dock reads it one time, 
 |---|---|---|
 | `id` | `"default"` | The key for the saved button position. Give each dock its own `id`. |
 | `initialEdge`, `initialPosition` | `.trailing`, `0.7` | The start position before the user moves the button. |
-| `buttonSize` | `60` | The width and height of the button. |
+| `buttonSize` | `44` | The width and height of the button. |
 | `idleDelay`, `idleOpacity` | 3 seconds, `0.45` | When the button fades, and how much. |
 | `closesOnOutsideTap` | `true` | Closes the panel when a tap occurs outside it. |
 | `windowLevel` | `.alert + 1` | The level of the dock window. |
@@ -277,7 +277,9 @@ Use `sections:` to show fewer rows, for example `.gaugeDock(sections: [.window, 
 
 ### Icon
 
-The icon of the dock follows the orientation of the window. Give `systemImage` to set your own icon:
+<img src="Sources/GaugeDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="GaugeDock icon: a duck behind a corner ruler" width="44" align="right">
+
+The button shows the GaugeDock duck, with no background. Give `systemImage` to show a symbol in the default button instead:
 
 ```swift
 RootView().gaugeDock(systemImage: "ruler")                         // SwiftUI
@@ -373,6 +375,10 @@ let dock = FloatingDockController.logDock()     // UIKit
 dock.install(in: windowScene)
 self.dock = dock
 ```
+
+<img src="Sources/LogDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="LogDock icon: a duck above a console with log rows" width="44" align="right">
+
+The button shows the LogDock duck, with no background. Give `systemImage` to show a symbol in the default button instead, for example `.logDock(systemImage: "ladybug")`.
 
 The panel shows the newest entry first:
 
@@ -570,7 +576,7 @@ When you open a project that uses TweakDock for the first time, Xcode asks you t
 
 `DockPondDemo/DockPondDemo.xcodeproj` has four apps that use this package:
 
-- **PondDemo** ("DockPond"): one app for all four libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Log Detective shows a LogDock with a custom detective button, and writes logs at each level. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
+- **PondDemo** ("DockPond"): one app for all four libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Log Detective shows a LogDock and writes logs at each level. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
 - **SwiftUIDemo** (SwiftUI): a Dev Tools dock with tabs, a Style dock with element tools, and the gauge dock.
 - **UIKitDemo** (UIKit): a Dev Tools dock with sections, and a Style dock with element tools.
 - **TweakDemo**: TweakDock tweaks of each control type, and `TweaksWindow`. Its UI tests edit tweaks, check that the app updates, and check that the values stay after a relaunch.

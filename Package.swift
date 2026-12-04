@@ -16,10 +16,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "FloatingDock"),
-        .target(name: "GaugeDock", dependencies: ["FloatingDock"]),
-        .target(name: "LogDock", dependencies: [
-            .target(name: "FloatingDock", condition: .when(platforms: [.iOS, .macCatalyst]))
-        ]),
+        .target(name: "GaugeDock", dependencies: ["FloatingDock"], resources: [.process("Resources")]),
+        .target(
+            name: "LogDock",
+            dependencies: [.target(name: "FloatingDock", condition: .when(platforms: [.iOS, .macCatalyst]))],
+            resources: [.process("Resources")]
+        ),
         .macro(
             name: "TweakDockMacros",
             dependencies: [

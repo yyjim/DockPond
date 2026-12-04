@@ -122,7 +122,13 @@ struct PondRoot: View {
             title: "Lifeguard",
             systemImage: "lifepreserver",
             panelStyle: .sections,
-            configuration: FloatingDockConfiguration(id: "lifeguard", initialEdge: .trailing, initialPosition: 0.82, tint: .bill)
+            configuration: FloatingDockConfiguration(
+                id: "lifeguard",
+                initialEdge: .trailing,
+                initialPosition: 0.82,
+                buttonSize: 60,
+                tint: .bill
+            )
         ) {
             DockTool.layoutGauge(gauge, sections: [.window, .sizeClasses, .safeArea, .fold])
             DockTool.logs()

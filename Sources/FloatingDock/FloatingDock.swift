@@ -35,7 +35,7 @@ public struct FloatingDockConfiguration {
         id: String = "default",
         initialEdge: Edge = .trailing,
         initialPosition: Double = 0.7,
-        buttonSize: CGFloat = 60,
+        buttonSize: CGFloat = 44,
         idleDelay: Duration = .seconds(3),
         idleOpacity: CGFloat = 0.45,
         closesOnOutsideTap: Bool = true,

@@ -11,8 +11,8 @@ extension View {
     /// Adds a floating dock whose panel shows the layout gauge. Apply it once to
     /// the root view of a scene.
     ///
-    /// `systemImage` sets the icon of the dock. If it is `nil`, the icon follows the
-    /// orientation of the window.
+    /// The button shows the GaugeDock duck. Give `systemImage` to show a symbol in
+    /// the default button instead.
     public func gaugeDock(
         isEnabled: Bool = true,
         sections: LayoutGauge.Sections = .all,
@@ -31,13 +31,14 @@ extension View {
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(id: "gauge"),
         @ViewBuilder actions: () -> Actions
     ) -> some View {
-        modifier(GaugeDockModifier<Actions, EmptyView>(
+        let duck: @MainActor (FloatingDockButtonState) -> Image = { _ in .gaugeDockIcon }
+        return modifier(GaugeDockModifier(
             isEnabled: isEnabled,
             sections: sections,
             systemImage: systemImage,
             configuration: configuration,
             actions: actions(),
-            label: nil
+            label: systemImage == nil ? duck : nil
         ))
     }
 
@@ -101,6 +102,14 @@ public struct LayoutGaugeView: View {
         }
         .font(.caption2.monospaced())
     }
+}
+
+extension Image {
+    static let gaugeDockIcon = Image("DockIcon", bundle: .gaugeDock)
+}
+
+extension Bundle {
+    static let gaugeDock = Bundle.module
 }
 
 private struct GaugeDockModifier<Actions: View, Label: View>: ViewModifier {
