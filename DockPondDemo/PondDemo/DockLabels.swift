@@ -88,6 +88,26 @@ struct SurveyGaugeLabel: View {
     }
 }
 
+/// The Log Detective button: the detective in a round sticker. It leans in while you drag it.
+struct DetectiveLabel: View {
+    let state: FloatingDockButtonState
+
+    var body: some View {
+        Image("island-log")
+            .resizable()
+            .scaledToFit()
+            .padding(7)
+            .frame(width: 62, height: 62)
+            .background(Color.sky, in: Circle())
+            .overlay(Circle().strokeBorder(Color.ink, lineWidth: 3))
+            .background(Circle().fill(Color.ink).offset(x: 3, y: 3))
+            .saturation(state.isIdle ? 0 : 1)
+            .rotationEffect(.degrees(state.isDragging ? 12 : 0))
+            .scaleEffect(state.isDragging ? 1.15 : 1)
+            .animation(.spring(response: 0.35, dampingFraction: 0.5), value: state)
+    }
+}
+
 private struct StickerArt: View {
     let name: String
     var isMirrored = false

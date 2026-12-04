@@ -142,9 +142,9 @@ private struct AboutSheet: View {
                 .font(.pond(28, weight: .bold))
             Text(
                 """
-                Each island uses one DockPond library. The lifeguard float shows on every screen. It combines \
-                three of them: a FloatingDock with the GaugeDock rows, the appearance switch, and a button that opens the \
-                TweakDock screen.
+                Each island uses one DockPond library. The lifeguard float shows on every screen. It combines all \
+                four: a FloatingDock with the GaugeDock rows, the LogDock logs, the appearance switch, and a button that \
+                opens the TweakDock screen.
                 """
             )
             Text("Shake the device on any screen to open the Duck Studio tweaks. In Simulator, press Control-Command-Z.")

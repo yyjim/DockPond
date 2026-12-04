@@ -17,7 +17,7 @@ DockPond has four libraries:
 |---|---|
 | **FloatingDock** | A floating button that docks to a screen edge and opens a panel. You supply the panel content and its actions. |
 | **GaugeDock** | A layout gauge. It measures the window size, the screen, the orientation, the size classes, the safe area, the display scale, and the hinge. It can show the values in a floating dock. |
-| **LogDock** | A small log API with levels and categories, on top of `os.Logger`. |
+| **LogDock** | A small log API with levels and categories, on top of `os.Logger`. A floating dock shows the latest logs in the app. |
 | **TweakDock** | Runtime tweaks. Declare values with macros, and change them in a debug screen while the app runs. |
 
 Requirements: iOS 17 or later, Swift 6. LogDock also supports watchOS 10 or later. The hinge values need iOS 27.1 or later.
@@ -319,7 +319,9 @@ iOS gives the hinge state and angle, but not the position of the fold on the scr
 
 <img src="docs/logdock-logo.png" alt="LogDock logo: a detective duck that examines a log window with a magnifying glass" width="120" align="right">
 
-LogDock gives each app the same log API on top of `os.Logger`. It writes no files, and it has no dependencies.
+LogDock gives each app the same log API on top of `os.Logger`, and shows the latest logs in a floating dock. It writes no files.
+
+### Write logs
 
 Declare the categories of your app:
 
@@ -354,12 +356,45 @@ Each line starts with a level mark and the category:
 
 | Option | Default | Use |
 |---|---|---|
-| `minimumLevel` | `.debug` | The lowest level that goes to the console and to `handler`. |
+| `minimumLevel` | `.debug` | The lowest level that goes to the console, to the log dock, and to `handler`. |
 | `sendsToConsole` | `true` | Sends lines to Xcode and Console.app. |
 | `redactsMessages` | `true` | Shows `<private>` in place of the message in the system log of a device. Xcode still shows the text while it runs the app. |
+| `historyLimit` | `500` | The number of latest entries that stay in memory for the log dock. `0` keeps none. The messages are not redacted. |
 | `handler` | `nil` | Receives each `LogEntry`, for example to send errors to a crash reporter. The message is not redacted. |
 
 Warnings and errors add the file and line of the call, because Xcode links each line to LogDock and not to the caller.
+
+### Show the logs in the app
+
+```swift
+RootView().logDock()                            // SwiftUI
+
+let dock = FloatingDockController.logDock()     // UIKit
+dock.install(in: windowScene)
+self.dock = dock
+```
+
+The panel shows the newest entry first:
+
+- The level buttons show the number of entries for each level. Tap a button to hide or show its level.
+- The filter menu selects one category.
+- The copy button copies the entries that show. Touch and hold an entry to copy only that entry.
+- The clear button removes the entries from memory. It does not change the system log.
+
+To add the logs to a dock that you already have, use `DockTool.logs()`:
+
+```swift
+.floatingDock(title: "Dev Tools", systemImage: "wrench.and.screwdriver") {
+    DockTool.logs()
+    DockTool.appearance()
+}
+```
+
+To show the list in your own view, use `LogListView` (SwiftUI) or `LogListUIView` (UIKit). To show your own view in place of the default button, add a `label` closure. It works as in [Custom button](#custom-button).
+
+In release builds, set `isEnabled` to `false` and `historyLimit` to `0`.
+
+The log dock is for iOS. On watchOS, LogDock has only the log API.
 
 ## TweakDock
 
@@ -535,7 +570,7 @@ When you open a project that uses TweakDock for the first time, Xcode asks you t
 
 `DockPondDemo/DockPondDemo.xcodeproj` has four apps that use this package:
 
-- **PondDemo** ("DockPond"): one app for all four libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Log Detective shows LogDock: it writes logs, and lists the entries from `handler`. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
+- **PondDemo** ("DockPond"): one app for all four libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Log Detective shows a LogDock with a custom detective button, and writes logs at each level. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
 - **SwiftUIDemo** (SwiftUI): a Dev Tools dock with tabs, a Style dock with element tools, and the gauge dock.
 - **UIKitDemo** (UIKit): a Dev Tools dock with sections, and a Style dock with element tools.
 - **TweakDemo**: TweakDock tweaks of each control type, and `TweaksWindow`. Its UI tests edit tweaks, check that the app updates, and check that the values stay after a relaunch.

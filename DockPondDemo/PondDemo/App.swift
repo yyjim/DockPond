@@ -1,3 +1,4 @@
+import LogDock
 import SwiftUI
 import TweakDock
 import UIKit
@@ -8,7 +9,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        LogBook.shared.configure()
+        LogSystem.bootstrap(LogConfiguration(redactsMessages: false))
         return true
     }
 

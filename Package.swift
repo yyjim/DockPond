@@ -17,7 +17,9 @@ let package = Package(
     targets: [
         .target(name: "FloatingDock"),
         .target(name: "GaugeDock", dependencies: ["FloatingDock"]),
-        .target(name: "LogDock"),
+        .target(name: "LogDock", dependencies: [
+            .target(name: "FloatingDock", condition: .when(platforms: [.iOS, .macCatalyst]))
+        ]),
         .macro(
             name: "TweakDockMacros",
             dependencies: [

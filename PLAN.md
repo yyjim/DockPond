@@ -14,7 +14,7 @@ This file records the decisions, the current status, and the next steps for Dock
 | `Sources/FloatingDock` | The floating dock: button, panel, tools, element tools, and the appearance tool. |
 | `Sources/TweakDock`, `Sources/TweakDockMacros` | TweakDock: the `@Tweak` and `@Tweaks` macros, `TweakStore`, `TweaksView`, and `TweaksWindow`. |
 | `Sources/GaugeDock` | `LayoutGauge`: window, screen, orientation, size class, safe area, scale, hinge, and fold facts. |
-| `Sources/LogDock` | The `Log` API on top of `os.Logger`. |
+| `Sources/LogDock` | The `Log` API on top of `os.Logger`, and the log dock. |
 | `Tests` | Unit tests for the four products, and the TweakDock macro tests. |
 | `DockPondDemo/DockPondDemo.xcodeproj` | The demo project. It uses the package at `..`. |
 | `DockPondDemo/SwiftUIDemo` | The SwiftUI demo app. |
@@ -65,7 +65,10 @@ This file records the decisions, the current status, and the next steps for Dock
 - `warning` uses the default type and not the error type, so Console.app can show warnings and errors apart.
 - Messages are private by default. An app can turn this off in debug builds.
 - LogDock does not depend on Firebase. The app sends entries to a crash reporter with `handler`.
-- LogDock supports watchOS, because the Rumbo watch app uses it.
+- LogDock supports watchOS, because the Rumbo watch app uses it. It depends on FloatingDock only on iOS, so the log dock is not available on watchOS.
+- The log dock reads the latest entries from memory (`historyLimit`). It does not read the system log, because `OSLogStore` is slow and gives redacted messages.
+- The log dock has the same API shape as the gauge dock: `.logDock()`, `FloatingDockController.logDock()`, `DockTool.logs()`, `LogListView`, and `LogListUIView`.
+- Many logs in a short time give one update of the list.
 
 ### TweakDock experiments
 

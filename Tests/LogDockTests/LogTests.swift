@@ -63,6 +63,17 @@ private final class EntryRecorder: Sendable {
         #expect(count == 1)
     }
 
+    @Test func keepsHistoryOnlyWhenTheLimitIsMoreThanZero() {
+        LogHistory.shared.clear()
+        LogSystem.bootstrap(LogConfiguration(sendsToConsole: false, historyLimit: 0))
+        Log.info("not kept")
+        #expect(LogHistory.shared.records.isEmpty)
+        LogSystem.bootstrap(LogConfiguration(sendsToConsole: false, historyLimit: 1))
+        Log.info("a")
+        Log.info("b")
+        #expect(LogHistory.shared.records.map(\.entry.message) == ["b"])
+    }
+
     @Test func recordsTheCategoryAndTheCallSite() throws {
         bootstrap()
         Log.info("play", category: .music)
@@ -82,7 +93,7 @@ private final class EntryRecorder: Sendable {
         Log.info("b", category: .music)
         Log.warning("c")
         Log.error("d", category: .music)
-        #expect(recorder.entries.map(LogSystem.prefix) == ["⬜ ", "🟦 [Music] ", "🟨 ", "🟥 [Music] "])
+        #expect(recorder.entries.map { "\($0.level.mark) \($0.categoryPrefix)" } == ["⬜ ", "🟦 [Music] ", "🟨 ", "🟥 [Music] "])
     }
 
     @Test func addsTheLocationToWarningsAndErrorsOnly() {
@@ -90,6 +101,6 @@ private final class EntryRecorder: Sendable {
         Log.info("a")
         Log.error("b")
         let line = #line - 1
-        #expect(recorder.entries.map(LogSystem.sourceLocation) == ["", " (LogDockTests/LogTests.swift:\(line))"])
+        #expect(recorder.entries.map(\.locationSuffix) == ["", " (LogDockTests/LogTests.swift:\(line))"])
     }
 }

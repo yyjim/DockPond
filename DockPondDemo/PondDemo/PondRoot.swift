@@ -1,5 +1,6 @@
 import FloatingDock
 import GaugeDock
+import LogDock
 import SwiftUI
 import TweakDock
 
@@ -124,6 +125,7 @@ struct PondRoot: View {
             configuration: FloatingDockConfiguration(id: "lifeguard", initialEdge: .trailing, initialPosition: 0.82, tint: .bill)
         ) {
             DockTool.layoutGauge(gauge, sections: [.window, .sizeClasses, .safeArea, .fold])
+            DockTool.logs()
             DockTool.appearance()
         } actions: {
             Button("Open Duck Studio tweaks", systemImage: "slider.horizontal.3") {

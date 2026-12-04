@@ -1,26 +1,35 @@
+import FloatingDock
 import LogDock
 import SwiftUI
 
 struct LogDetectiveView: View {
-    @State private var book = LogBook.shared
+    @State private var minimumLevel = LogLevel.debug
+    @State private var cluesSent = 0
 
     var body: some View {
         VStack(spacing: 0) {
             PondHeader(title: "Log Detective") {
-                BadgeLabel(text: book.lines.count == 1 ? "1 log" : "\(book.lines.count) logs", fill: .sky)
-                    .accessibilityIdentifier("logCount")
+                BadgeLabel(text: cluesSent == 1 ? "1 clue" : "\(cluesSent) clues", fill: .sky)
             }
             GeometryReader { proxy in
                 let isWide = proxy.size.width > proxy.size.height
-                let layout = isWide ? AnyLayout(HStackLayout(spacing: 18)) : AnyLayout(VStackLayout(spacing: 16))
+                let layout = isWide ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 20))
                 layout {
-                    VStack(spacing: 14) {
-                        duck
-                        LevelButtons()
-                        MinimumLevelPicker(level: $book.minimumLevel)
+                    Image("island-log")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: 320, maxHeight: 300)
+                        .bobbing(height: 4, tilt: 3)
+                        .accessibilityHidden(true)
+                    VStack(spacing: 16) {
+                        LevelButtons { cluesSent += 1 }
+                        MinimumLevelPicker(level: $minimumLevel)
+                        if !isWide {
+                            Spacer(minLength: 0)
+                        }
+                        tip
                     }
-                    .frame(maxWidth: isWide ? 360 : 600)
-                    LogList(book: book)
+                    .frame(maxWidth: 560)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -29,20 +38,43 @@ struct LogDetectiveView: View {
         .foregroundStyle(Color.label)
         .background(Color.sand.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .sensoryFeedback(.impact, trigger: book.count)
+        .sensoryFeedback(.impact, trigger: cluesSent)
+        .onChange(of: minimumLevel) {
+            LogSystem.bootstrap(LogConfiguration(minimumLevel: minimumLevel, redactsMessages: false))
+        }
+        .onDisappear {
+            LogSystem.bootstrap(LogConfiguration(redactsMessages: false))
+        }
+        .logDock(
+            title: "Case file",
+            configuration: FloatingDockConfiguration(
+                id: "log-detective",
+                initialEdge: .leading,
+                initialPosition: 0.3,
+                buttonSize: 64,
+                tint: .bill
+            )
+        ) { state in
+            DetectiveLabel(state: state)
+        }
     }
 
-    private var duck: some View {
-        Image("island-log")
-            .resizable()
-            .scaledToFit()
-            .frame(maxHeight: 170)
-            .bobbing(height: 4, tilt: 3)
-            .accessibilityHidden(true)
+    private var tip: some View {
+        Text(
+            "Tap the detective float to read the logs. Tap a level in its panel to hide it. The Xcode console shows the same lines."
+        )
+        .font(.system(size: 14, weight: .semibold, design: .rounded))
+        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(Color.navy)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .sticker(.white, radius: 18, shadow: 4)
     }
 }
 
 private struct LevelButtons: View {
+    let onLog: () -> Void
+
     var body: some View {
         Grid(horizontalSpacing: 12, verticalSpacing: 12) {
             GridRow {
@@ -57,9 +89,12 @@ private struct LevelButtons: View {
     }
 
     private func button(_ level: LogLevel, action: @escaping () -> Void) -> some View {
-        Button(level.title, action: action)
-            .buttonStyle(StickerButtonStyle(fill: level.color))
-            .accessibilityIdentifier("log-\(level)")
+        Button(level.title) {
+            action()
+            onLog()
+        }
+        .buttonStyle(StickerButtonStyle(fill: level.color))
+        .accessibilityIdentifier("log-\(level)")
     }
 }
 
@@ -78,73 +113,6 @@ private struct MinimumLevelPicker: View {
             .pickerStyle(.segmented)
             .accessibilityIdentifier("minimumLevel")
         }
-    }
-}
-
-private struct LogList: View {
-    let book: LogBook
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text("Logged by LogDock")
-                    .font(.pond(17, weight: .bold))
-                    .foregroundStyle(Color.duck)
-                Spacer()
-                Button("Clear") { book.clear() }
-                    .font(.system(size: 14, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Color.float)
-                    .disabled(book.lines.isEmpty)
-            }
-            if book.lines.isEmpty {
-                Text("No logs yet. Tap a level. The same lines show in the Xcode console.")
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            } else {
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 10) {
-                        ForEach(book.lines) { line in
-                            LogRow(entry: line.entry)
-                                .transition(.move(edge: .top).combined(with: .opacity))
-                        }
-                    }
-                }
-            }
-        }
-        .foregroundStyle(.white)
-        .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.navy, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.float, lineWidth: 3))
-        .animation(.snappy, value: book.count)
-    }
-}
-
-private struct LogRow: View {
-    let entry: LogEntry
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            RoundedRectangle(cornerRadius: 3)
-                .fill(entry.level.color)
-                .frame(width: 13, height: 13)
-                .accessibilityLabel(entry.level.title)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 13, weight: .medium, design: .monospaced))
-                if entry.level >= .warning {
-                    Text("\(entry.file):\(entry.line)")
-                        .font(.system(size: 11, design: .monospaced))
-                        .foregroundStyle(Color.float)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var title: String {
-        guard let category = entry.category else { return entry.message }
-        return "[\(category)] \(entry.message)"
     }
 }
 
