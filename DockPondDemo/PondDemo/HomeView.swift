@@ -10,7 +10,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Pick a pond.")
                         .font(.pond(36, weight: .bold))
-                    Text("Three toys. Each one runs a real library.")
+                    Text("Four toys. Each one runs a real library.")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.label.opacity(0.75))
                 }
@@ -142,8 +142,8 @@ private struct AboutSheet: View {
                 .font(.pond(28, weight: .bold))
             Text(
                 """
-                Each island uses one DockPond library. The lifeguard float shows on every screen. It combines all \
-                three: a FloatingDock with the GaugeDock rows, the appearance switch, and a button that opens the \
+                Each island uses one DockPond library. The lifeguard float shows on every screen. It combines \
+                three of them: a FloatingDock with the GaugeDock rows, the appearance switch, and a button that opens the \
                 TweakDock screen.
                 """
             )

@@ -30,7 +30,7 @@ public enum LogSystem {
     private static let configuration = OSAllocatedUnfairLock(initialState: LogConfiguration())
     private static let subsystem = Bundle.main.bundleIdentifier ?? "io.github.yyjim.LogDock"
 
-    /// Call this one time, at launch. Before this call, `Log` uses the default `LogConfiguration`.
+    /// Call this at launch. A later call replaces the configuration. Before the first call, `Log` uses the default `LogConfiguration`.
     public static func bootstrap(_ newConfiguration: LogConfiguration) {
         configuration.withLock { $0 = newConfiguration }
     }

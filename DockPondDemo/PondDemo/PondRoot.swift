@@ -4,7 +4,7 @@ import SwiftUI
 import TweakDock
 
 enum Island: String, CaseIterable, Identifiable {
-    case party, survey, studio
+    case party, survey, log, studio
 
     var id: Self { self }
 
@@ -15,6 +15,9 @@ enum Island: String, CaseIterable, Identifiable {
 
         case .survey:
             "GaugeDock"
+
+        case .log:
+            "LogDock"
 
         case .studio:
             "TweakDock"
@@ -29,6 +32,9 @@ enum Island: String, CaseIterable, Identifiable {
         case .survey:
             "Pool Survey"
 
+        case .log:
+            "Log Detective"
+
         case .studio:
             "Duck Studio"
         }
@@ -41,6 +47,9 @@ enum Island: String, CaseIterable, Identifiable {
 
         case .survey:
             "Rotate, resize, or fold. The pool follows."
+
+        case .log:
+            "Write logs, and find the error."
 
         case .studio:
             "Remix the duck while the app runs."
@@ -57,6 +66,9 @@ enum Island: String, CaseIterable, Identifiable {
         case .survey:
             .float
 
+        case .log:
+            .sky
+
         case .studio:
             .bill
         }
@@ -69,6 +81,9 @@ enum Island: String, CaseIterable, Identifiable {
 
         case .survey:
             1
+
+        case .log:
+            -1
 
         case .studio:
             -0.8
@@ -91,6 +106,9 @@ struct PondRoot: View {
 
                     case .survey:
                         PoolSurveyView(gauge: gauge)
+
+                    case .log:
+                        LogDetectiveView()
 
                     case .studio:
                         DuckStudioView(openTweaks: presentTweaks)

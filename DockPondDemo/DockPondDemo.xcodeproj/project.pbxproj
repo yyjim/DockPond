@@ -15,6 +15,7 @@
 		D100000000000000000000BC /* FloatingDock in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000B9 /* FloatingDock */; };
 		D100000000000000000000BD /* GaugeDock in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000BA /* GaugeDock */; };
 		D100000000000000000000BE /* TweakDock in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000BB /* TweakDock */; };
+		D100000000000000000000C1 /* LogDock in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000C0 /* LogDock */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -128,6 +129,7 @@
 			files = (
 				D100000000000000000000BC /* FloatingDock in Frameworks */,
 				D100000000000000000000BD /* GaugeDock in Frameworks */,
+				D100000000000000000000C1 /* LogDock in Frameworks */,
 				D100000000000000000000BE /* TweakDock in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -303,6 +305,7 @@
 			packageProductDependencies = (
 				D100000000000000000000B9 /* FloatingDock */,
 				D100000000000000000000BA /* GaugeDock */,
+				D100000000000000000000C0 /* LogDock */,
 				D100000000000000000000BB /* TweakDock */,
 			);
 			productName = PondDemo;
@@ -913,6 +916,10 @@
 		D100000000000000000000BB /* TweakDock */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = TweakDock;
+		};
+		D100000000000000000000C0 /* LogDock */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LogDock;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

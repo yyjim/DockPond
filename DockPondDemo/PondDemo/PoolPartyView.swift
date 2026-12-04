@@ -29,6 +29,7 @@ final class PartyModel {
         guard ducks.count < 24 else { ducks.removeFirst(); return addDuck(at: position) }
         let spot = position ?? CGPoint(x: .random(in: 0.12...0.88), y: .random(in: 0.2...0.8))
         ducks.append(PartyDuck(position: spot, pose: PartyDuck.Pose.allCases.randomElement()!, phase: .random(in: 0...6)))
+        Log.info("Duck joined the pool. Ducks: \(ducks.count)", category: .party)
     }
 }
 
@@ -205,8 +206,11 @@ private struct ToysPanel: View {
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.55)) { model.addDuck() }
             }
             .buttonStyle(StickerButtonStyle(fill: .duck))
-            Button("Cannonball!") { model.cannonballs += 1 }
-                .buttonStyle(StickerButtonStyle(fill: .bill))
+            Button("Cannonball!") {
+                model.cannonballs += 1
+                Log.warning("Cannonball", category: .party)
+            }
+            .buttonStyle(StickerButtonStyle(fill: .bill))
             Button("Empty the pool") {
                 withAnimation { model.ducks.removeAll() }
             }

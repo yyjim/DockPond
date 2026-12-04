@@ -5,6 +5,7 @@ extension Color {
     static let duck = Color(hex: 0xFFC93C)
     static let bill = Color(hex: 0xFF8A1F)
     static let float = Color(hex: 0xB7A9FF)
+    static let sky = Color(hex: 0x8FD3FF)
     static let navy = Color(hex: 0x1C2152)
 
     static let sand = Color(light: 0xFFF8E6, dark: 0x15183A)

@@ -59,6 +59,7 @@ struct DuckStudioView: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: quacks)
         .onReceive(NotificationCenter.default.publisher(for: .studioQuack)) { _ in
             quacks += 1
+            Log.debug("Quack \(quacks)", category: .studio)
             withAnimation(.spring(response: 0.2, dampingFraction: 0.5)) { isHopping = true }
             Task {
                 try? await Task.sleep(for: .milliseconds(220))

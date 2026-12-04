@@ -317,6 +317,8 @@ iOS gives the hinge state and angle, but not the position of the fold on the scr
 
 ## LogDock
 
+<img src="docs/logdock-logo.png" alt="LogDock logo: a detective duck that examines a log window with a magnifying glass" width="120" align="right">
+
 LogDock gives each app the same log API on top of `os.Logger`. It writes no files, and it has no dependencies.
 
 Declare the categories of your app:
@@ -533,7 +535,7 @@ When you open a project that uses TweakDock for the first time, Xcode asks you t
 
 `DockPondDemo/DockPondDemo.xcodeproj` has four apps that use this package:
 
-- **PondDemo** ("DockPond"): one app for all three libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
+- **PondDemo** ("DockPond"): one app for all four libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Log Detective shows LogDock: it writes logs, and lists the entries from `handler`. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
 - **SwiftUIDemo** (SwiftUI): a Dev Tools dock with tabs, a Style dock with element tools, and the gauge dock.
 - **UIKitDemo** (UIKit): a Dev Tools dock with sections, and a Style dock with element tools.
 - **TweakDemo**: TweakDock tweaks of each control type, and `TweaksWindow`. Its UI tests edit tweaks, check that the app updates, and check that the values stay after a relaunch.
@@ -542,7 +544,7 @@ SwiftUIDemo and UIKitDemo adapt their layout to the iPhone Duo hinge. Run them o
 
 ## Development
 
-Run the unit tests of the three libraries on iOS:
+Run the unit tests of the four libraries on iOS:
 
 ```sh
 xcodebuild test -scheme DockPond -destination 'platform=iOS Simulator,name=iPhone Duo' -skipMacroValidation
