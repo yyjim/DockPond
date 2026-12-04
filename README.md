@@ -410,6 +410,17 @@ To show longer lines on a wide screen, make the panel wider:
 .logDock(configuration: FloatingDockConfiguration(id: "log", panelMaxWidth: 500))
 ```
 
+To see the app through the logs, make the panel and the color behind the log text transparent:
+
+```swift
+.logDock(
+    listBackground: .logConsole.opacity(0.6),
+    configuration: FloatingDockConfiguration(id: "log", panelBackground: .translucent.opacity(0.7))
+)
+```
+
+The log text is white, so use a dark color for `listBackground`. The panel still receives the touches inside it.
+
 To add the logs to a dock that you already have, use `DockTool.logs()`:
 
 ```swift

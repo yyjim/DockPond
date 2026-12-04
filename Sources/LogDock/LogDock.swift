@@ -7,11 +7,13 @@ extension View {
     ///
     /// The panel shows the entries that `LogConfiguration.historyLimit` keeps. The button shows the LogDock duck.
     /// Give `icon` to show a different icon.
+    /// `listBackground` is the color behind the log text. The text is white, so use a dark color.
     public func logDock(
         isEnabled: Bool = true,
         title: String = "Logs",
         icon: FloatingDockIcon = .log,
         headerIcon: FloatingDockIcon? = nil,
+        listBackground: Color = .logConsole,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(id: "log")
     ) -> some View {
         floatingDock(
@@ -20,16 +22,18 @@ extension View {
             icon: icon,
             headerIcon: headerIcon,
             configuration: configuration,
-            content: { LogListView() }
+            content: { LogListView(listBackground: listBackground) }
         )
     }
 
     /// Adds a floating dock whose panel shows the latest logs, with a custom view as its button.
     /// `headerIcon` shows in the panel header.
+    /// `listBackground` is the color behind the log text. The text is white, so use a dark color.
     public func logDock<Label: View>(
         isEnabled: Bool = true,
         title: String = "Logs",
         headerIcon: FloatingDockIcon = .log,
+        listBackground: Color = .logConsole,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(id: "log"),
         @ViewBuilder label: @escaping @MainActor (FloatingDockButtonState) -> Label
     ) -> some View {
@@ -38,7 +42,7 @@ extension View {
             title: title,
             headerIcon: headerIcon,
             configuration: configuration,
-            content: { LogListView() },
+            content: { LogListView(listBackground: listBackground) },
             label: label
         )
     }
@@ -47,11 +51,13 @@ extension View {
 extension FloatingDockController {
     /// Creates a floating dock whose panel shows the latest logs. The button shows the LogDock duck.
     /// Give `icon` to show a different icon.
+    /// `listBackground` is the color behind the log text. The text is white, so use a dark color.
     /// Call `install(in:)` on the result.
     public static func logDock(
         title: String = "Logs",
         icon: FloatingDockIcon = .log,
         headerIcon: FloatingDockIcon? = nil,
+        listBackground: Color = .logConsole,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(id: "log")
     ) -> FloatingDockController {
         FloatingDockController(
@@ -59,17 +65,18 @@ extension FloatingDockController {
             icon: icon,
             headerIcon: headerIcon,
             configuration: configuration,
-            tools: [.logs()]
+            tools: [.logs(listBackground: listBackground)]
         )
     }
 }
 
 extension DockTool {
     /// A dock tool with the latest logs.
+    /// `listBackground` is the color behind the log text. The text is white, so use a dark color.
     @MainActor
-    public static func logs() -> DockTool {
+    public static func logs(listBackground: Color = .logConsole) -> DockTool {
         DockTool("Logs", systemImage: "text.magnifyingglass", id: "logs") {
-            LogListView()
+            LogListView(listBackground: listBackground)
         }
     }
 }

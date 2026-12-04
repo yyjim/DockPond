@@ -9,18 +9,21 @@ import UIKit
 public struct LogListView: View {
     private let history: LogHistory
     private let listHeight: CGFloat?
+    private let listBackground: Color
     @Environment(\.isDockPanelOpen) private var isDockPanelOpen
     @State private var records: [LogRecord] = []
     @State private var filter = LogFilter()
 
     /// `listHeight` sets the height of the scrolling list. If it is `nil`, the list fills the available height.
-    public init(listHeight: CGFloat? = 260) {
-        self.init(history: .shared, listHeight: listHeight)
+    /// `listBackground` is the color behind the log text. The text is white, so use a dark color.
+    public init(listHeight: CGFloat? = 260, listBackground: Color = .logConsole) {
+        self.init(history: .shared, listHeight: listHeight, listBackground: listBackground)
     }
 
-    init(history: LogHistory, listHeight: CGFloat?) {
+    init(history: LogHistory, listHeight: CGFloat?, listBackground: Color) {
         self.history = history
         self.listHeight = listHeight
+        self.listBackground = listBackground
     }
 
     public var body: some View {
@@ -44,7 +47,7 @@ public struct LogListView: View {
             }
             .frame(height: listHeight)
             .frame(maxWidth: .infinity)
-            .background(Color.console, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(listBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .task(id: isDockPanelOpen) {
             guard isDockPanelOpen else { return }
@@ -253,8 +256,9 @@ private extension LogLevel {
     }
 }
 
-private extension Color {
-    static let console = Color(red: 0.11, green: 0.13, blue: 0.32)
-    static let consoleDetail = Color(red: 0.72, green: 0.66, blue: 1)
+extension Color {
+    /// The default color behind the log text. To see the app through it, use `.logConsole.opacity(0.6)`.
+    public static let logConsole = Color(red: 0.11, green: 0.13, blue: 0.32)
+    fileprivate static let consoleDetail = Color(red: 0.87, green: 0.84, blue: 1)
 }
 #endif
