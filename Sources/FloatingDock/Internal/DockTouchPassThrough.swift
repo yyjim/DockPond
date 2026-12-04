@@ -3,9 +3,10 @@ import UIKit
 
 extension View {
     /// Adds a button to the panel header that sends the touches on this view to the app behind the panel.
+    /// The trailing `scrollEdge` keeps its touches, so that the user can still scroll there.
     /// It has no effect outside a dock.
-    package func dockPassThroughArea() -> some View {
-        background(PassThroughArea())
+    package func dockPassThroughArea(scrollEdge: CGFloat) -> some View {
+        background(PassThroughArea().padding(.trailing, scrollEdge))
     }
 }
 
