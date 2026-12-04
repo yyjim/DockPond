@@ -48,6 +48,7 @@ public struct LogListView: View {
             .frame(height: listHeight)
             .frame(maxWidth: .infinity)
             .background(listBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .dockPassThroughArea()
         }
         .task(id: isDockPanelOpen) {
             guard isDockPanelOpen else { return }

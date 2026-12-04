@@ -53,6 +53,9 @@ struct DockPanel: View {
                 }
                 content.actions
                     .simultaneousGesture(TapGesture().onEnded(onClose))
+                if model.hasPassThroughArea {
+                    passThroughButton
+                }
                 Button("Close", systemImage: "xmark.circle.fill", action: onClose)
                     .foregroundStyle(.secondary)
             }
@@ -106,6 +109,14 @@ struct DockPanel: View {
         .environment(\.isDockPanelOpen, model.isPanelOpen)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("FloatingDock.\(id).panel")
+    }
+
+    private var passThroughButton: some View {
+        Button("Touch the app through the panel", systemImage: model.passesTouches ? "hand.tap.fill" : "hand.tap") {
+            model.passesTouches.toggle()
+        }
+        .opacity(model.passesTouches ? 1 : 0.5)
+        .accessibilityAddTraits(model.passesTouches ? .isSelected : [])
     }
 
     // The global space stays in place while the panel moves under the finger.

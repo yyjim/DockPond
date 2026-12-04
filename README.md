@@ -419,7 +419,7 @@ To see the app through the logs, make the panel and the color behind the log tex
 )
 ```
 
-The log text is white, so use a dark color for `listBackground`. The panel still receives the touches inside it.
+The log text is white, so use a dark color for `listBackground`. The panel still receives the touches inside it. To touch the app through the logs, tap the hand in the panel header. Tap it again to scroll the logs.
 
 To add the logs to a dock that you already have, use `DockTool.logs()`:
 

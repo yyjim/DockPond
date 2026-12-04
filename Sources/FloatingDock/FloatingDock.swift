@@ -432,5 +432,7 @@ final class DockModel {
     var content = DockContent()
     var presentationCount = 0
     var isPanelOpen = false
+    var hasPassThroughArea = false
+    var passesTouches = false
     @ObservationIgnored weak var scene: UIWindowScene?
 }
