@@ -76,6 +76,15 @@ private final class EntryRecorder: Sendable {
         #expect(recorder.entries.last?.category == nil)
     }
 
+    @Test func startsEachLineWithTheLevelMarkAndTheCategory() {
+        bootstrap()
+        Log.debug("a")
+        Log.info("b", category: .music)
+        Log.warning("c")
+        Log.error("d", category: .music)
+        #expect(recorder.entries.map(LogSystem.prefix) == ["⬜ ", "🟦 [Music] ", "🟨 ", "🟥 [Music] "])
+    }
+
     @Test func addsTheLocationToWarningsAndErrorsOnly() {
         bootstrap()
         Log.info("a")

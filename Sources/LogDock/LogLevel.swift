@@ -10,6 +10,22 @@ public enum LogLevel: Int, Comparable, Sendable, CaseIterable {
         lhs.rawValue < rhs.rawValue
     }
 
+    var mark: String {
+        switch self {
+        case .debug:
+            "⬜"
+
+        case .info:
+            "🟦"
+
+        case .warning:
+            "🟨"
+
+        case .error:
+            "🟥"
+        }
+    }
+
     // `Logger.warning` uses the error type, so Console.app can't show warnings and errors apart.
     var osLogType: OSLogType {
         switch self {

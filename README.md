@@ -341,6 +341,15 @@ Log.info("Playlist loaded", category: .music)
 Log.error("Purchase failed: \(error)", category: .store)
 ```
 
+Each line starts with a level mark and the category:
+
+```
+⬜ Volume: 0.5
+🟦 [Music] Playlist loaded
+🟨 [Store] No products (MyApp/Store.swift:42)
+🟥 [Store] Purchase failed: timeout (MyApp/Store.swift:57)
+```
+
 | Option | Default | Use |
 |---|---|---|
 | `minimumLevel` | `.debug` | The lowest level that goes to the console and to `handler`. |

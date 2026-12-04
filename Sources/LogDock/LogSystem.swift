@@ -64,12 +64,21 @@ public enum LogSystem {
 
     private static func writeToConsole(_ entry: LogEntry, isRedacted: Bool) {
         let logger = Logger(subsystem: subsystem, category: entry.category ?? "default")
+        let type = entry.level.osLogType
+        let prefix = prefix(of: entry)
         let location = sourceLocation(of: entry)
         if isRedacted {
-            logger.log(level: entry.level.osLogType, "\(entry.message, privacy: .private)\(location, privacy: .public)")
+            logger.log(level: type, "\(prefix, privacy: .public)\(entry.message, privacy: .private)\(location, privacy: .public)")
         } else {
-            logger.log(level: entry.level.osLogType, "\(entry.message, privacy: .public)\(location, privacy: .public)")
+            logger.log(level: type, "\(prefix, privacy: .public)\(entry.message, privacy: .public)\(location, privacy: .public)")
         }
+    }
+
+    static func prefix(of entry: LogEntry) -> String {
+        guard let category = entry.category else {
+            return "\(entry.level.mark) "
+        }
+        return "\(entry.level.mark) [\(category)] "
     }
 
     /// Xcode links each line to LogDock and not to the caller, so warnings and errors include their location.

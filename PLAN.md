@@ -61,6 +61,7 @@ This file records the decisions, the current status, and the next steps for Dock
 - LogDock uses `os.Logger` and no external library. CocoaLumberjack is useful for log files, and LogDock has none.
 - The API matches PicLog in PicCollage: `Log<Category>`, `LogCategory`, and `LogSystem.bootstrap`.
 - Each category is an `os.Logger` category, so Xcode and Console.app can filter on it.
+- Each line starts with a level mark (⬜ 🟦 🟨 🟥) and the category, as in PicLog. The message that `handler` gets has no mark.
 - `warning` uses the default type and not the error type, so Console.app can show warnings and errors apart.
 - Messages are private by default. An app can turn this off in debug builds.
 - LogDock does not depend on Firebase. The app sends entries to a crash reporter with `handler`.
