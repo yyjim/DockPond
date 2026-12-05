@@ -30,8 +30,14 @@ struct PoolSurveyView: View {
         .animation(.smooth, value: snapshot)
         .gaugeDock(
             sections: [.window, .orientation, .sizeClasses, .hinge],
-            systemImage: "gauge.with.dots.needle.33percent",
-            configuration: FloatingDockConfiguration(id: "pool-survey", initialEdge: .leading, initialPosition: 0.4, tint: .bill)
+            headerIcon: .symbol("gauge.with.dots.needle.33percent"),
+            configuration: FloatingDockConfiguration(
+                id: "pool-survey",
+                initialEdge: .leading,
+                initialPosition: 0.4,
+                buttonSize: 60,
+                tint: .bill
+            )
         ) { state in
             SurveyGaugeLabel(state: state)
         }

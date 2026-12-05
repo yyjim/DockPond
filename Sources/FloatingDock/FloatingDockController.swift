@@ -37,7 +37,9 @@ public struct FloatingDockAction {
 @MainActor
 public final class FloatingDockController {
     public var title: String { didSet { apply() } }
-    public var systemImage: String { didSet { apply() } }
+    public var icon: FloatingDockIcon { didSet { apply() } }
+    /// The icon in the panel header. If it is `nil`, the header shows `icon`.
+    public var headerIcon: FloatingDockIcon? { didSet { apply() } }
     public var isEnabled = true { didSet { apply() } }
     public var panelStyle: FloatingDockPanelStyle { didSet { apply() } }
     public var tools: [DockTool] = [] { didSet { apply() } }
@@ -51,13 +53,15 @@ public final class FloatingDockController {
 
     public init(
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         panelStyle: FloatingDockPanelStyle = .tabs,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         tools: [DockTool] = []
     ) {
         self.title = title
-        self.systemImage = systemImage
+        self.icon = icon
+        self.headerIcon = headerIcon
         self.panelStyle = panelStyle
         self.tools = tools
         self.panelBackground = configuration.panelBackground
@@ -67,15 +71,17 @@ public final class FloatingDockController {
     /// Creates a dock with one SwiftUI view in its panel.
     public convenience init<Content: View>(
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         @ViewBuilder content: () -> Content
     ) {
         self.init(
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             configuration: configuration,
-            tools: [DockTool(title, systemImage: systemImage, content: content)]
+            tools: [DockTool(title, systemImage: icon.toolSymbol, content: content)]
         )
     }
 
@@ -83,15 +89,17 @@ public final class FloatingDockController {
     /// with Auto Layout.
     public convenience init(
         title: String,
-        systemImage: String = "square.grid.2x2.fill",
+        icon: FloatingDockIcon = .lifebuoy,
+        headerIcon: FloatingDockIcon? = nil,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(),
         contentView: UIView
     ) {
         self.init(
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             configuration: configuration,
-            tools: [DockTool(title: title, systemImage: systemImage, contentView: contentView)]
+            tools: [DockTool(title: title, systemImage: icon.toolSymbol, contentView: contentView)]
         )
     }
 
@@ -110,7 +118,7 @@ public final class FloatingDockController {
         apply()
     }
 
-    /// Restores the default button look.
+    /// Removes the custom view, so that the button shows `icon` again.
     public func removeButtonLabel() {
         buttonLabel = nil
         apply()
@@ -129,7 +137,8 @@ public final class FloatingDockController {
         windowController.update(DockContent(
             isPresented: isEnabled,
             title: title,
-            systemImage: systemImage,
+            icon: icon,
+            headerIcon: headerIcon,
             panelStyle: panelStyle,
             tools: tools,
             actions: AnyView(ActionButtons(actions: actions)),

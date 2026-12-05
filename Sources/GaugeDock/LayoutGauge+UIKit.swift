@@ -46,25 +46,29 @@ public final class LayoutGaugeUIView: UIView {
 
 extension FloatingDockController {
     /// Creates a floating dock whose panel shows the layout gauge. The dock title
-    /// follows the gauge. `systemImage` sets the icon. If it is `nil`, the icon
-    /// follows the orientation of the window. Call `install(in:)` on the result.
+    /// follows the gauge. The button shows the GaugeDock duck. Give `icon` to show a
+    /// different icon. The header shows a symbol that follows the layout, unless you
+    /// give `headerIcon`.
+    /// Call `install(in:)` on the result.
     public static func gaugeDock(
         _ gauge: LayoutGauge,
         sections: LayoutGauge.Sections = .all,
-        systemImage: String? = nil,
+        icon: FloatingDockIcon = .gauge,
+        headerIcon: FloatingDockIcon? = nil,
         configuration: FloatingDockConfiguration = FloatingDockConfiguration(id: "gauge")
     ) -> FloatingDockController {
         let dock = FloatingDockController(
             title: gauge.snapshot.title,
-            systemImage: systemImage ?? gauge.snapshot.symbol,
+            icon: icon,
+            headerIcon: headerIcon ?? .symbol(gauge.snapshot.symbol),
             configuration: configuration
         )
         let observation = gauge.observe { [weak dock] snapshot in
             dock?.title = snapshot.title
-            dock?.systemImage = systemImage ?? snapshot.symbol
+            dock?.headerIcon = headerIcon ?? .symbol(snapshot.symbol)
         }
         dock.tools = [
-            DockTool(dock.title, systemImage: dock.systemImage) {
+            DockTool(dock.title, systemImage: headerIcon?.symbolName ?? gauge.snapshot.symbol) {
                 GaugeDockContent(gauge: gauge, sections: sections, observation: observation)
             }
         ]

@@ -37,7 +37,6 @@ final class DockViewController: UIViewController {
     /// How far a release velocity throws the button or the panel, in seconds.
     /// SwiftUI's `predictedEndTranslation` throws the panel much farther.
     private let releaseThrow: CGFloat = 0.12
-    private let panelMaxWidth: CGFloat = 340
     private var buttonSize: CGSize { CGSize(width: configuration.buttonSize, height: configuration.buttonSize) }
 
     init(model: DockModel, configuration: FloatingDockConfiguration) {
@@ -103,8 +102,10 @@ final class DockViewController: UIViewController {
         }
     }
 
-    func updateButton(title: String, systemImage: String) {
-        button.setSymbol(systemImage)
+    func updateButton(title: String, icon: FloatingDockIcon) {
+        if case let .symbol(name) = icon.kind {
+            button.setSymbol(name)
+        }
         button.accessibilityLabel = title
     }
 
@@ -129,6 +130,7 @@ final class DockViewController: UIViewController {
     func setExpanded(_ expanded: Bool, animated: Bool = true) {
         guard isViewLoaded, expanded != isExpanded else { return }
         isExpanded = expanded
+        model.isPanelOpen = expanded
         expansionChangeCount += 1
         let change = expansionChangeCount
         updateLabelState { $0.isExpanded = expanded; $0.isIdle = false }
@@ -178,7 +180,7 @@ final class DockViewController: UIViewController {
 
     private func layoutPanel() {
         let area = dockingArea
-        let width = min(panelMaxWidth, area.width)
+        let width = configuration.panelWidth(in: area.width)
         let fitting = panelHost.sizeThatFits(in: CGSize(width: width, height: area.height))
         let size = CGSize(width: width, height: min(fitting.height, area.height))
 
@@ -563,14 +565,12 @@ final class DockButton: UIView {
 
     init(id: String) {
         super.init(frame: .zero)
-        layer.cornerRadius = 16
         layer.cornerCurve = .continuous
         layer.shadowColor = UIColor.black.cgColor
         layer.shadowOpacity = 0.25
         layer.shadowRadius = 8
         layer.shadowOffset = CGSize(width: 0, height: 3)
 
-        blur.layer.cornerRadius = 16
         blur.layer.cornerCurve = .continuous
         blur.clipsToBounds = true
         blur.isUserInteractionEnabled = false
@@ -600,11 +600,13 @@ final class DockButton: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         blur.frame = bounds
+        layer.cornerRadius = bounds.width * 0.27
+        blur.layer.cornerRadius = layer.cornerRadius
         let ringSide = bounds.width * 0.66
         ring.bounds.size = CGSize(width: ringSide, height: ringSide)
         ring.center = CGPoint(x: bounds.midX, y: bounds.midY)
         ring.layer.cornerRadius = ringSide / 2
-        imageView.frame = ring.frame.insetBy(dx: 8, dy: 8)
+        imageView.frame = ring.frame.insetBy(dx: ringSide * 0.2, dy: ringSide * 0.2)
         labelView?.frame = bounds
     }
 

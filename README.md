@@ -11,15 +11,16 @@
 
 <p align="center">Floating docks for iOS layout work.</p>
 
-DockPond has three libraries:
+DockPond has four libraries:
 
 | Library | Use |
 |---|---|
 | **FloatingDock** | A floating button that docks to a screen edge and opens a panel. You supply the panel content and its actions. |
 | **GaugeDock** | A layout gauge. It measures the window size, the screen, the orientation, the size classes, the safe area, the display scale, and the hinge. It can show the values in a floating dock. |
+| **LogDock** | A small log API with levels and categories, on top of `os.Logger`. A floating dock shows the latest logs in the app. |
 | **TweakDock** | Runtime tweaks. Declare values with macros, and change them in a debug screen while the app runs. |
 
-Requirements: iOS 17 or later, Swift 6. The hinge values need iOS 27.1 or later.
+Requirements: iOS 17 or later, Swift 6. LogDock also supports watchOS 10 or later. The hinge values need iOS 27.1 or later.
 
 <table>
   <tr>
@@ -45,6 +46,7 @@ Then add the products that you need to your target:
 ```swift
 .product(name: "FloatingDock", package: "DockPond"),
 .product(name: "GaugeDock", package: "DockPond"),
+.product(name: "LogDock", package: "DockPond"),
 .product(name: "TweakDock", package: "DockPond"),
 ```
 
@@ -69,7 +71,7 @@ import FloatingDock
 
 WindowGroup {
     RootView()
-        .floatingDock(title: "Tools", systemImage: "wrench.and.screwdriver") {
+        .floatingDock(title: "Tools", icon: .symbol("wrench.and.screwdriver")) {
             ToolsView(model: model)
         } actions: {
             Button("Settings", systemImage: "slider.horizontal.3") { showsSettings = true }
@@ -104,20 +106,21 @@ Use `FloatingDockConfiguration` to change the dock. The dock reads it one time, 
 |---|---|---|
 | `id` | `"default"` | The key for the saved button position. Give each dock its own `id`. |
 | `initialEdge`, `initialPosition` | `.trailing`, `0.7` | The start position before the user moves the button. |
-| `buttonSize` | `60` | The width and height of the button. |
+| `buttonSize` | `44` | The width and height of the button. |
 | `idleDelay`, `idleOpacity` | 3 seconds, `0.45` | When the button fades, and how much. |
 | `closesOnOutsideTap` | `true` | Closes the panel when a tap occurs outside it. |
 | `windowLevel` | `.alert + 1` | The level of the dock window. |
 | `tint` | `.primary` | The tint of the panel: its actions, its element controls, and the tool content. A view keeps its own tint if it sets one. |
 | `panelBackground` | `.regular` | How much of the app shows through the panel. `.translucent` uses a thinner blur. `.plain` uses the system background color with no blur. Add `.opacity(_:)` to any of them, for example `.translucent.opacity(0.7)`. A SwiftUI dock follows later changes to this option. In UIKit, set `panelBackground` of the controller. |
 | `panelSnapsToEdge` | `true` | Docks the panel to the nearest edge after the user moves it. If it is `false`, the panel stays where the user releases it. A drag of less than 10 points does not move the panel. |
+| `panelMaxWidth` | `340` | The width of the panel, if the screen has space for it. `.infinity` uses all the available width. A value below 300 gives 300. |
 
 ### Tools
 
 A panel can hold more than one tool. Each `DockTool` has a title, an icon, a view, and optional actions.
 
 ```swift
-.floatingDock(title: "Dev Tools", systemImage: "wrench.and.screwdriver", panelStyle: .tabs) {
+.floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver"), panelStyle: .tabs) {
     DockTool("Controls", systemImage: "slider.horizontal.3") {
         ControlsView(model: model)
     } actions: {
@@ -166,7 +169,7 @@ A tool that must change the window scene can read it from the `floatingDockScene
 Element tools change one value of the app. You do not write a view for them. The panel puts all element tools of a dock into one "General" tool. You can use element tools together with other tools in one dock.
 
 ```swift
-.floatingDock(title: "Dev Tools", systemImage: "wrench.and.screwdriver") {
+.floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver")) {
     DockTool.toggle("Grid", isOn: $settings.showsGrid)
     DockTool.selector("Theme", selection: $settings.theme, options: [
         "Ocean": .ocean, "Forest": .forest, "Sand": .sand,
@@ -193,6 +196,28 @@ dock.tools = [
 ]
 ```
 
+### Icon
+
+<img src="Sources/FloatingDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="FloatingDock icon: a duck in a swim ring" width="44" align="right">
+
+Each dock has a default icon. Give `icon` to change it:
+
+| Icon | The button shows |
+|---|---|
+| `.lifebuoy` | The duck in a swim ring. The default of a floating dock. |
+| `.gauge` | The GaugeDock duck. The default of a gauge dock. Import GaugeDock to use it. |
+| `.log` | The LogDock duck. The default of a log dock. Import LogDock to use it. |
+| `.symbol("hammer")` | An SF Symbol on glass. |
+| `.image(Image("mascot"))` | Your image, with no glass. For a `UIImage`, use `Image(uiImage:)`. |
+
+```swift
+RootView().logDock(icon: .lifebuoy)                                  // SwiftUI
+
+let dock = FloatingDockController.logDock(icon: .lifebuoy)           // UIKit
+```
+
+The panel header shows the same icon. Give `headerIcon` to show a different one. The header of a gauge dock shows a symbol that follows the layout, unless you give `headerIcon`.
+
 ### Custom button
 
 Add a `label` closure to show your own view in place of the default button. The closure receives a `FloatingDockButtonState` with the live state of the button:
@@ -205,7 +230,7 @@ Add a `label` closure to show your own view in place of the default button. The 
 | `isIdle` | `true` after the button fades because nobody used it. |
 
 ```swift
-.floatingDock(title: "Pool Toys", systemImage: "bird.fill") {
+.floatingDock(title: "Pool Toys", headerIcon: .symbol("bird.fill")) {
     DockTool("Toys", systemImage: "bird.fill") { ToysPanel() }
 } label: { state in
     Image("duck")
@@ -217,9 +242,9 @@ Add a `label` closure to show your own view in place of the default button. The 
 }
 ```
 
-In UIKit, call `setButtonLabel(_:)` on the controller. Call `removeButtonLabel()` to show the default button again.
+In UIKit, call `setButtonLabel(_:)` on the controller. Call `removeButtonLabel()` to show the `icon` again.
 
-The dock keeps the drag, the edge snapping, and the tap. The label does not receive touches, and it can draw outside the button. The touch area is `buttonSize`, and it is never smaller than 44 points. VoiceOver reads the `title`. The label gets the `tint` of the configuration.
+The dock keeps the drag, the edge snapping, and the tap. The label does not receive touches, and it can draw outside the button. The touch area is `buttonSize`, and it is never smaller than 44 points. VoiceOver reads the `title`. The panel header shows `headerIcon`. The label gets the `tint` of the configuration.
 
 ### More than one dock
 
@@ -273,17 +298,13 @@ Fold         Vertical at x 476 pt (estimated)      ┘
 
 Use `sections:` to show fewer rows, for example `.gaugeDock(sections: [.window, .sizeClasses])`.
 
-### Icon
+### Gauge icon
 
-The icon of the dock follows the orientation of the window. Give `systemImage` to set your own icon:
+<img src="Sources/GaugeDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="GaugeDock icon: a duck behind a corner ruler" width="44" align="right">
 
-```swift
-RootView().gaugeDock(systemImage: "ruler")                         // SwiftUI
+The button shows the GaugeDock duck. To change it, give an `icon`, for example `.gaugeDock(icon: .symbol("ruler"))`. See [Icon](#icon).
 
-let dock = FloatingDockController.gaugeDock(gauge, systemImage: "ruler")   // UIKit
-```
-
-To show your own view in place of the default button, add a `label` closure. It works as in [Custom button](#custom-button). When you use a label, `systemImage` shows in the panel header.
+To show your own view in place of the default button, add a `label` closure. It works as in [Custom button](#custom-button).
 
 ```swift
 RootView().gaugeDock { state in
@@ -312,6 +333,108 @@ RootView()
 In UIKit, call `gauge.observe { snapshot in … }` and keep the returned observation.
 
 iOS gives the hinge state and angle, but not the position of the fold on the screen. GaugeDock estimates the fold: it crosses the longer edge of the screen at its middle. The Fold row always says "estimated". Compare it with a real device before you use it for layout.
+
+## LogDock
+
+<img src="docs/logdock-logo.png" alt="LogDock logo: a detective duck that examines a log window with a magnifying glass" width="120" align="right">
+
+LogDock gives each app the same log API on top of `os.Logger`, and shows the latest logs in a floating dock. It writes no files.
+
+### Write logs
+
+Declare the categories of your app:
+
+```swift
+import LogDock
+
+typealias Log = LogDock.Log<AppLogCategory>
+
+enum AppLogCategory: String, LogCategory {
+    case music = "Music"
+    case store = "Store"
+}
+```
+
+Set it up one time, at launch. Then write logs:
+
+```swift
+LogSystem.bootstrap(LogConfiguration(minimumLevel: .info))
+
+Log.info("Playlist loaded", category: .music)
+Log.error("Purchase failed: \(error)", category: .store)
+```
+
+Each line starts with a level mark and the category:
+
+```
+⬜ Volume: 0.5
+🟦 [Music] Playlist loaded
+🟨 [Store] (MyApp/Store.swift:42) No products
+🟥 [Store] (MyApp/Store.swift:57) Purchase failed: timeout
+```
+
+| Option | Default | Use |
+|---|---|---|
+| `minimumLevel` | `.debug` | The lowest level that goes to the console, to the log dock, and to `handler`. |
+| `sendsToConsole` | `true` | Sends lines to Xcode and Console.app. |
+| `redactsMessages` | `true` | Shows `<private>` in place of the message in the system log of a device. Xcode still shows the text while it runs the app. |
+| `historyLimit` | `500` | The number of latest entries that stay in memory for the log dock. `0` keeps none. The messages are not redacted. |
+| `handler` | `nil` | Receives each `LogEntry`, for example to send errors to a crash reporter. The message is not redacted. |
+
+Warnings and errors add the file and line of the call, because Xcode links each line to LogDock and not to the caller. The location is before the message, because the system log cuts the end of a long line.
+
+### Show the logs in the app
+
+```swift
+RootView().logDock()                            // SwiftUI
+
+let dock = FloatingDockController.logDock()     // UIKit
+dock.install(in: windowScene)
+self.dock = dock
+```
+
+<img src="Sources/LogDock/Resources/Media.xcassets/DockIcon.imageset/DockIcon@3x.png" alt="LogDock icon: a duck above a console with log rows" width="44" align="right">
+
+The button shows the LogDock duck. To change it, give an `icon`, for example `.logDock(icon: .symbol("ladybug"))`. See [Icon](#icon).
+
+The panel shows the newest entry first:
+
+- The level buttons show the number of entries for each level. Tap a button to hide or show its level.
+- The filter menu selects one category.
+- The copy button copies the entries that show. Touch and hold an entry to copy only that entry.
+- The clear button removes the entries from memory. It does not change the system log.
+
+To show longer lines on a wide screen, make the panel wider:
+
+```swift
+.logDock(configuration: FloatingDockConfiguration(id: "log", panelMaxWidth: 500))
+```
+
+To see the app through the logs, make the panel and the color behind the log text transparent:
+
+```swift
+.logDock(
+    listBackground: .logConsole.opacity(0.6),
+    configuration: FloatingDockConfiguration(id: "log", panelBackground: .translucent.opacity(0.7))
+)
+```
+
+The log text is white, so use a dark color for `listBackground`. The panel still receives the touches inside it. To touch the app through the logs, tap the hand in the panel header. You can still scroll the logs at their trailing edge, which is 44 points wide.
+
+To add the logs to a dock that you already have, use `DockTool.logs()`:
+
+```swift
+.floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver")) {
+    DockTool.logs()
+    DockTool.appearance()
+}
+```
+
+To show the list in your own view, use `LogListView` (SwiftUI) or `LogListUIView` (UIKit). To show your own view in place of the default button, add a `label` closure. It works as in [Custom button](#custom-button).
+
+In release builds, set `isEnabled` to `false` and `historyLimit` to `0`.
+
+The log dock is for iOS. On watchOS, LogDock has only the log API.
 
 ## TweakDock
 
@@ -487,7 +610,7 @@ When you open a project that uses TweakDock for the first time, Xcode asks you t
 
 `DockPondDemo/DockPondDemo.xcodeproj` has four apps that use this package:
 
-- **PondDemo** ("DockPond"): one app for all three libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
+- **PondDemo** ("DockPond"): one app for all four libraries. Pool Party shows a FloatingDock with a custom duck button. Pool Survey shows a GaugeDock with a custom gauge button. Log Detective shows a LogDock and writes logs at each level. Duck Studio shows TweakDock. A Lifeguard dock with a lifebuoy button shows on every screen.
 - **SwiftUIDemo** (SwiftUI): a Dev Tools dock with tabs, a Style dock with element tools, and the gauge dock.
 - **UIKitDemo** (UIKit): a Dev Tools dock with sections, and a Style dock with element tools.
 - **TweakDemo**: TweakDock tweaks of each control type, and `TweaksWindow`. Its UI tests edit tweaks, check that the app updates, and check that the values stay after a relaunch.
@@ -496,7 +619,7 @@ SwiftUIDemo and UIKitDemo adapt their layout to the iPhone Duo hinge. Run them o
 
 ## Development
 
-Run the unit tests of the three libraries on iOS:
+Run the unit tests of the four libraries on iOS:
 
 ```sh
 xcodebuild test -scheme DockPond -destination 'platform=iOS Simulator,name=iPhone Duo' -skipMacroValidation

@@ -10,7 +10,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Pick a pond.")
                         .font(.pond(36, weight: .bold))
-                    Text("Three toys. Each one runs a real library.")
+                    Text("Four toys. Each one runs a real library.")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundStyle(Color.label.opacity(0.75))
                 }
@@ -143,8 +143,8 @@ private struct AboutSheet: View {
             Text(
                 """
                 Each island uses one DockPond library. The lifeguard float shows on every screen. It combines all \
-                three: a FloatingDock with the GaugeDock rows, the appearance switch, and a button that opens the \
-                TweakDock screen.
+                four: a FloatingDock with the GaugeDock rows, the LogDock logs, the appearance switch, and a button that \
+                opens the TweakDock screen.
                 """
             )
             Text("Shake the device on any screen to open the Duck Studio tweaks. In Simulator, press Control-Command-Z.")

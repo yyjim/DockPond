@@ -41,7 +41,7 @@ final class SceneProbeView: UIView {
 @MainActor
 final class DockWindowController {
     private let configuration: FloatingDockConfiguration
-    private let model = DockModel()
+    let model = DockModel()
     /// A plain copy of `model.content`. `update(_:)` runs inside `updateUIView`,
     /// where SwiftUI records every observable read as a dependency, so reading the
     /// model there and then writing it loops forever.
@@ -78,10 +78,10 @@ final class DockWindowController {
                 window?.isHidden = true
             }
         }
-        if newContent.title != previous.title || newContent.systemImage != previous.systemImage {
-            viewController?.updateButton(title: newContent.title, systemImage: newContent.systemImage)
+        if newContent.title != previous.title || newContent.icon != previous.icon {
+            viewController?.updateButton(title: newContent.title, icon: newContent.icon)
         }
-        viewController?.updateLabel(newContent.label)
+        viewController?.updateLabel(newContent.buttonLabel)
     }
 
     func detach() {
@@ -89,15 +89,17 @@ final class DockWindowController {
         window = nil
         viewController = nil
         model.scene = nil
+        model.isPanelOpen = false
     }
 
     private func makeWindow(in scene: UIWindowScene) {
         let viewController = DockViewController(model: model, configuration: configuration)
-        viewController.updateButton(title: content.title, systemImage: content.systemImage)
-        viewController.updateLabel(content.label)
+        viewController.updateButton(title: content.title, icon: content.icon)
+        viewController.updateLabel(content.buttonLabel)
         let window = DockWindow(windowScene: scene)
         window.windowLevel = configuration.windowLevel
         window.backgroundColor = .clear
+        window.model = model
         window.rootViewController = viewController
         if configuration.closesOnOutsideTap {
             window.onOutsideTouch = { [weak viewController] in
@@ -111,18 +113,48 @@ final class DockWindowController {
     }
 }
 
-/// Passes through every touch that does not land on the button or the panel.
+/// Passes through every touch that does not land on the button or the panel. If the user selects it in the panel
+/// header, it also passes through the touches on the pass-through areas of the panel.
 final class DockWindow: UIWindow {
     var onOutsideTouch: (() -> Void)?
+    weak var model: DockModel?
+    private let passThroughAreas = NSHashTable<PassThroughAreaView>.weakObjects()
 
     override var canBecomeKey: Bool { false }
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
-        guard hit == nil || hit === rootViewController?.view else { return hit }
+        guard hit == nil || hit === rootViewController?.view else {
+            return passesThroughPanel(point, hit: hit) ? nil : hit
+        }
         if event?.type == .touches {
             onOutsideTouch?()
         }
         return nil
+    }
+
+    func addPassThroughArea(_ area: PassThroughAreaView) {
+        passThroughAreas.add(area)
+        updateModel()
+    }
+
+    func removePassThroughArea(_ area: PassThroughAreaView) {
+        passThroughAreas.remove(area)
+        updateModel()
+    }
+
+    /// SwiftUI adds and removes the areas during a view update, so the model changes after it.
+    private func updateModel() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.model?.hasPassThroughArea = !self.passThroughAreas.allObjects.isEmpty
+        }
+    }
+
+    /// A menu that is open above the panel is not in the root view, so it keeps its touches.
+    private func passesThroughPanel(_ point: CGPoint, hit: UIView?) -> Bool {
+        guard let model, model.isPanelOpen, model.passesTouches else { return false }
+        guard let hit, let root = rootViewController?.view, hit.isDescendant(of: root) else { return false }
+        return passThroughAreas.allObjects.contains { $0.contains(point, in: self) }
     }
 }
