@@ -7,40 +7,53 @@ struct LogRecord: Identifiable, Sendable {
 
 /// Keeps the latest entries in memory for the log dock.
 final class LogHistory: Sendable {
-    static let shared = LogHistory()
+    static let shared = LogHistory(limit: LogConfiguration().historyLimit)
 
     private struct State {
+        var limit: Int
         var records: [LogRecord] = []
         var nextID = 0
         var observers: [Int: AsyncStream<Void>.Continuation] = [:]
         var nextObserverID = 0
+
+        mutating func removeOldRecords() {
+            records.removeFirst(max(0, records.count - limit))
+        }
     }
 
-    private let state = OSAllocatedUnfairLock(initialState: State())
+    private let state: OSAllocatedUnfairLock<State>
+
+    init(limit: Int) {
+        state = OSAllocatedUnfairLock(initialState: State(limit: max(0, limit)))
+    }
 
     /// Oldest first.
     var records: [LogRecord] {
         state.withLock { $0.records }
     }
 
-    func append(_ entry: LogEntry, limit: Int) {
+    func append(_ entry: LogEntry) {
         let observers = state.withLock { state in
             state.records.append(LogRecord(id: state.nextID, entry: entry))
             state.nextID += 1
-            state.records.removeFirst(max(0, state.records.count - limit))
+            state.removeOldRecords()
             return Array(state.observers.values)
         }
         observers.forEach { $0.yield() }
     }
 
     func clear() {
-        trim(to: 0)
+        let observers = state.withLock { state in
+            state.records.removeAll()
+            return Array(state.observers.values)
+        }
+        observers.forEach { $0.yield() }
     }
 
-    /// Keeps only the latest entries, up to `limit`.
-    func trim(to limit: Int) {
+    func setLimit(_ limit: Int) {
         let observers = state.withLock { state in
-            state.records.removeFirst(max(0, state.records.count - max(0, limit)))
+            state.limit = max(0, limit)
+            state.removeOldRecords()
             return Array(state.observers.values)
         }
         observers.forEach { $0.yield() }

@@ -12,6 +12,7 @@ struct DockTouchPassThroughTests {
 
     init() {
         window.model = model
+        model.isPanelOpen = true
         window.rootViewController = root
         window.isHidden = false
         root.view.addSubview(panel)
@@ -41,6 +42,15 @@ struct DockTouchPassThroughTests {
         root.view.addSubview(button)
         model.passesTouches = true
         #expect(hit(y: 420) === button)
+    }
+
+    @Test func keepsTheTouchesOfTheButtonWhileThePanelIsClosed() {
+        let button = UIView(frame: CGRect(x: 0, y: 180, width: 300, height: 44))
+        root.view.addSubview(button)
+        panel.isHidden = true
+        model.isPanelOpen = false
+        model.passesTouches = true
+        #expect(hit(y: 200) === button)
     }
 
     @Test func showsTheHeaderButtonOnlyWhileThePanelHasAnArea() async throws {

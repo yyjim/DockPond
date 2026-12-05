@@ -41,7 +41,7 @@ final class SceneProbeView: UIView {
 @MainActor
 final class DockWindowController {
     private let configuration: FloatingDockConfiguration
-    private let model = DockModel()
+    let model = DockModel()
     /// A plain copy of `model.content`. `update(_:)` runs inside `updateUIView`,
     /// where SwiftUI records every observable read as a dependency, so reading the
     /// model there and then writing it loops forever.
@@ -89,6 +89,7 @@ final class DockWindowController {
         window = nil
         viewController = nil
         model.scene = nil
+        model.isPanelOpen = false
     }
 
     private func makeWindow(in scene: UIWindowScene) {
@@ -152,9 +153,8 @@ final class DockWindow: UIWindow {
 
     /// A menu that is open above the panel is not in the root view, so it keeps its touches.
     private func passesThroughPanel(_ point: CGPoint, hit: UIView?) -> Bool {
-        guard model?.passesTouches == true, let hit, let root = rootViewController?.view, hit.isDescendant(of: root) else {
-            return false
-        }
+        guard let model, model.isPanelOpen, model.passesTouches else { return false }
+        guard let hit, let root = rootViewController?.view, hit.isDescendant(of: root) else { return false }
         return passThroughAreas.allObjects.contains { $0.contains(point, in: self) }
     }
 }

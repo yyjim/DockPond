@@ -38,7 +38,7 @@ public enum LogSystem {
     /// Call this at launch. A later call replaces the configuration. Before the first call, `Log` uses the default `LogConfiguration`.
     public static func bootstrap(_ newConfiguration: LogConfiguration) {
         configuration.withLock { $0 = newConfiguration }
-        LogHistory.shared.trim(to: newConfiguration.historyLimit)
+        LogHistory.shared.setLimit(newConfiguration.historyLimit)
     }
 
     static func log(
@@ -68,7 +68,7 @@ public enum LogSystem {
             writeToConsole(entry, isRedacted: current.redactsMessages)
         }
         if current.historyLimit > 0 {
-            LogHistory.shared.append(entry, limit: current.historyLimit)
+            LogHistory.shared.append(entry)
         }
         current.handler?(entry)
     }

@@ -10,43 +10,45 @@ import UIKit
     }
 
     @Test func keepsTheLatestEntries() {
-        let history = LogHistory()
+        let history = LogHistory(limit: 3)
         for index in 0..<5 {
-            history.append(entry("\(index)"), limit: 3)
+            history.append(entry("\(index)"))
         }
         #expect(history.records.map(\.entry.message) == ["2", "3", "4"])
         #expect(history.records.map(\.id) == [2, 3, 4])
     }
 
     @Test func clearRemovesTheEntriesAndKeepsIDsUnique() {
-        let history = LogHistory()
-        history.append(entry("a"), limit: 3)
+        let history = LogHistory(limit: 3)
+        history.append(entry("a"))
         history.clear()
         #expect(history.records.isEmpty)
-        history.append(entry("b"), limit: 3)
+        history.append(entry("b"))
         #expect(history.records.map(\.id) == [1])
     }
 
-    @Test func trimKeepsTheLatestEntriesAndSendsAChange() async {
-        let history = LogHistory()
+    @Test func setLimitKeepsTheLatestEntriesAndSendsAChange() async {
+        let history = LogHistory(limit: 3)
         for index in 0..<3 {
-            history.append(entry("\(index)"), limit: 3)
+            history.append(entry("\(index)"))
         }
         var changes = history.changes().makeAsyncIterator()
         await changes.next()
-        history.trim(to: 2)
+        history.setLimit(2)
         await changes.next()
         #expect(history.records.map(\.entry.message) == ["1", "2"])
-        history.trim(to: -1)
+        history.setLimit(-1)
+        #expect(history.records.isEmpty)
+        history.append(entry("late"))
         #expect(history.records.isEmpty)
     }
 
     @Test func sendsOneChangeForManyEntries() async {
-        let history = LogHistory()
+        let history = LogHistory(limit: 3)
         var changes = history.changes().makeAsyncIterator()
         await changes.next()
-        history.append(entry("a"), limit: 3)
-        history.append(entry("b"), limit: 3)
+        history.append(entry("a"))
+        history.append(entry("b"))
         await changes.next()
         #expect(history.records.count == 2)
 
@@ -56,18 +58,18 @@ import UIKit
     }
 
     @Test func keepsEntriesFromManyThreads() {
-        let history = LogHistory()
+        let history = LogHistory(limit: 2000)
         DispatchQueue.concurrentPerform(iterations: 1000) { index in
-            history.append(entry("\(index)"), limit: 2000)
+            history.append(entry("\(index)"))
         }
         #expect(Set(history.records.map(\.id)).count == 1000)
     }
 
     @Test func filtersByLevelAndCategory() {
-        let history = LogHistory()
-        history.append(entry("a", level: .debug, category: "Music"), limit: 10)
-        history.append(entry("b", level: .error, category: "Store"), limit: 10)
-        history.append(entry("c", level: .error), limit: 10)
+        let history = LogHistory(limit: 10)
+        history.append(entry("a", level: .debug, category: "Music"))
+        history.append(entry("b", level: .error, category: "Store"))
+        history.append(entry("c", level: .error))
 
         var filter = LogFilter()
         filter.toggle(.debug)
