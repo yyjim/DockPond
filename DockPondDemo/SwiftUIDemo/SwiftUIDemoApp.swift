@@ -13,7 +13,7 @@ struct SwiftUIDemoApp: App {
                 .environment(\.itemStyle, settings.itemStyle)
                 .floatingDock(
                     title: "Dev Tools",
-                    systemImage: "wrench.and.screwdriver",
+                    icon: .symbol("wrench.and.screwdriver"),
                     panelStyle: .tabs,
                     configuration: FloatingDockConfiguration(id: "dev-tools")
                 ) {
@@ -39,7 +39,7 @@ struct SwiftUIDemoApp: App {
                 }
                 .floatingDock(
                     title: "Style",
-                    systemImage: "paintpalette",
+                    icon: .symbol("paintpalette"),
                     panelStyle: .sections,
                     configuration: FloatingDockConfiguration(
                         id: "style",

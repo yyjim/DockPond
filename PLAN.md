@@ -14,12 +14,13 @@ This file records the decisions, the current status, and the next steps for Dock
 | `Sources/FloatingDock` | The floating dock: button, panel, tools, element tools, and the appearance tool. |
 | `Sources/TweakDock`, `Sources/TweakDockMacros` | TweakDock: the `@Tweak` and `@Tweaks` macros, `TweakStore`, `TweaksView`, and `TweaksWindow`. |
 | `Sources/GaugeDock` | `LayoutGauge`: window, screen, orientation, size class, safe area, scale, hinge, and fold facts. |
-| `Tests` | Unit tests for the three products, and the TweakDock macro tests. |
+| `Sources/LogDock` | The `Log` API on top of `os.Logger`, and the log dock. |
+| `Tests` | Unit tests for the four products, and the TweakDock macro tests. |
 | `DockPondDemo/DockPondDemo.xcodeproj` | The demo project. It uses the package at `..`. |
 | `DockPondDemo/SwiftUIDemo` | The SwiftUI demo app. |
 | `DockPondDemo/UIKitDemo` | The UIKit demo app ("DockPond UIKit"). |
 | `DockPondDemo/TweakDemo` | The TweakDock demo app ("DockPond Tweaks"). |
-| `DockPondDemo/PondDemo` | One demo app for all three libraries ("DockPond"). |
+| `DockPondDemo/PondDemo` | One demo app for all four libraries ("DockPond"). |
 | `DockPondDemo/TweakDemoUITests` | UI tests for the TweakDock demo. |
 | `DockPondDemo/Shared` | Types that both demo apps compile: `HingeState`, `FoldAxis`, `Posture`. |
 | `DockPondDemo/SwiftUIDemoUITests` | UI tests for the SwiftUI demo. |
@@ -47,6 +48,10 @@ This file records the decisions, the current status, and the next steps for Dock
 - Element tools (`.toggle`, `.selector`, `.stepper`, `.slider`, `.button`) change one app value. The panel puts all element tools of a dock into one "General" tool. SwiftUI uses bindings. UIKit uses `get`/`set` closures.
 - After any element changes a value, all elements read their values again. This keeps closure-backed UIKit values correct.
 - Dock actions and tool actions close the panel. Controls in the panel do not close it.
+- FloatingDock, GaugeDock, and LogDock each have a 44 pt duck icon with a transparent background. The button shows an image icon with no glass, and a symbol icon on glass.
+- `icon` sets the button, and `headerIcon` sets the panel header. They replace `systemImage` of 0.6.0, which set both. They are parameters of the dock functions, and not of `FloatingDockConfiguration`, because each dock has its own default icon.
+- `FloatingDockIcon` is a struct with static values. Each library adds its own icon and keeps its own image, so an app gets only the images of the libraries that it uses.
+- The default `buttonSize` is 44 pt, the same as the icons and the minimum touch area. It was 60 pt, which covered too much of the app.
 - Accessibility identifiers include the dock id: `FloatingDock.<id>.button`, `FloatingDock.<id>.panel`.
 
 ### GaugeDock
@@ -54,6 +59,20 @@ This file records the decisions, the current status, and the next steps for Dock
 - GaugeDock shows device facts only. The app makes layout decisions.
 - iOS does not give the fold position. GaugeDock estimates it: the fold crosses the middle of the longer screen edge. The UI labels it "estimated".
 - The fold section shows only on a device with a hinge.
+
+### LogDock
+
+- LogDock uses `os.Logger` and no external library. CocoaLumberjack is useful for log files, and LogDock has none.
+- The API matches PicLog in PicCollage: `Log<Category>`, `LogCategory`, and `LogSystem.bootstrap`.
+- Each category is an `os.Logger` category, so Xcode and Console.app can filter on it.
+- Each line starts with a level mark (⬜ 🟦 🟨 🟥) and the category, as in PicLog. The message that `handler` gets has no mark.
+- `warning` uses the default type and not the error type, so Console.app can show warnings and errors apart.
+- Messages are private by default. An app can turn this off in debug builds.
+- LogDock does not depend on Firebase. The app sends entries to a crash reporter with `handler`.
+- LogDock supports watchOS, because the Rumbo watch app uses it. It depends on FloatingDock only on iOS, so the log dock is not available on watchOS.
+- The log dock reads the latest entries from memory (`historyLimit`). It does not read the system log, because `OSLogStore` is slow and gives redacted messages.
+- The log dock has the same API shape as the gauge dock: `.logDock()`, `FloatingDockController.logDock()`, `DockTool.logs()`, `LogListView`, and `LogListUIView`.
+- Many logs in a short time give one update of the list.
 
 ### TweakDock experiments
 

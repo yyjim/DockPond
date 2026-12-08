@@ -13,6 +13,10 @@ struct DockButtonTests {
         #expect(!button.point(inside: CGPoint(x: -8, y: 15), with: nil))
     }
 
+    @Test func defaultButtonIs44Points() {
+        #expect(FloatingDockConfiguration().buttonSize == 44)
+    }
+
     @Test func doesNotGrowALargeHitArea() {
         let button = DockButton(id: "large")
         button.bounds.size = CGSize(width: 60, height: 60)

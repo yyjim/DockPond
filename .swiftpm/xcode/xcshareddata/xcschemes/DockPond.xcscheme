@@ -42,6 +42,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "LogDock"
+               BuildableName = "LogDock"
+               BlueprintName = "LogDock"
+               ReferencedContainer = "container:">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "TweakDock"
                BuildableName = "TweakDock"
                BlueprintName = "TweakDock"
@@ -73,6 +87,16 @@
                BlueprintIdentifier = "GaugeDockTests"
                BuildableName = "GaugeDockTests"
                BlueprintName = "GaugeDockTests"
+               ReferencedContainer = "container:">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "LogDockTests"
+               BuildableName = "LogDockTests"
+               BlueprintName = "LogDockTests"
                ReferencedContainer = "container:">
             </BuildableReference>
          </TestableReference>

@@ -68,7 +68,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let dock = FloatingDockController(
             title: "Dev Tools",
-            systemImage: "wrench.and.screwdriver",
+            icon: .symbol("wrench.and.screwdriver"),
             panelStyle: .sections,
             configuration: FloatingDockConfiguration(id: "dev-tools-uikit"),
             tools: tools(hasHinge: false)
@@ -86,7 +86,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let styleDock = FloatingDockController(
             title: "Style",
-            systemImage: "paintpalette",
+            icon: .symbol("paintpalette"),
             panelStyle: .sections,
             configuration: FloatingDockConfiguration(id: "style-uikit", initialPosition: 0.35),
             tools: [
