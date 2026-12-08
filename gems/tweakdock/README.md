@@ -8,7 +8,7 @@ Each experiment in the file becomes a variant enum and a `@Tweak` property.
 Add the gem to the `Gemfile` of the app. Use the tag of the DockPond version that the app uses.
 
 ```ruby
-gem "tweakdock", git: "https://github.com/yyjim/DockPond", tag: "0.6.0", glob: "gems/tweakdock/*.gemspec"
+gem "tweakdock", git: "https://github.com/yyjim/DockPond", tag: "1.0.0", glob: "gems/tweakdock/*.gemspec"
 ```
 
 Then run `bundle install`.

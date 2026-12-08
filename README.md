@@ -38,7 +38,7 @@ Requirements: iOS 17 or later, Swift 6. LogDock also supports watchOS 10 or late
 Add the package to `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/yyjim/DockPond", from: "0.6.0")
+.package(url: "https://github.com/yyjim/DockPond", from: "1.0.0")
 ```
 
 Then add the products that you need to your target:
