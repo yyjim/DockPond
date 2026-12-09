@@ -33,6 +33,7 @@ struct DockPanel: View {
 
     /// A shorter drag is a slip of the finger on the header.
     static let headerDragMinimumDistance: CGFloat = 10
+    private static let scrollOverflow: CGFloat = 6
 
     var body: some View {
         let content = model.content
@@ -95,6 +96,9 @@ struct DockPanel: View {
                         }
                 }
                 .scrollBounceBehavior(.basedOnSize)
+                // A switch draws a few points past its frame, and the scroll view clips it at the trailing edge.
+                .contentMargins(.horizontal, Self.scrollOverflow, for: .scrollContent)
+                .padding(.horizontal, -Self.scrollOverflow)
             }
         }
         .padding(14)
