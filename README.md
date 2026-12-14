@@ -166,7 +166,7 @@ A tool that must change the window scene can read it from the `floatingDockScene
 
 ### Element tools
 
-Element tools change one value of the app. You do not write a view for them. The panel puts all element tools of a dock into one "General" tool. You can use element tools together with other tools in one dock.
+Element tools show or change one value of the app. You do not write a view for them. The panel puts all element tools of a dock into one "General" tool. You can use element tools together with other tools in one dock.
 
 ```swift
 .floatingDock(title: "Dev Tools", icon: .symbol("wrench.and.screwdriver")) {
@@ -177,8 +177,11 @@ Element tools change one value of the app. You do not write a view for them. The
     DockTool.stepper("Columns", value: $settings.columns, in: 1...6)
     DockTool.slider("Speed", value: $settings.speed, in: 0...2)
     DockTool.button("Reset", systemImage: "arrow.counterclockwise") { settings.reset() }
+    DockTool.value("Size") { "\(settings.columns) × \(settings.rows)" }
 }
 ```
+
+A value row shows text that the user cannot change, for example the app version. The row reads its value again each time the panel opens.
 
 A selector with four options or fewer shows segments. A selector with more options shows a menu.
 
