@@ -134,6 +134,20 @@ extension DockTool {
         )
     }
 
+    /// A row that shows a value of the app as text. The row reads `value` again
+    /// after any element changes the app, and each time the panel opens.
+    public static func value(
+        _ title: String,
+        id: String? = nil,
+        value: @escaping @MainActor () -> String
+    ) -> DockTool {
+        DockTool(
+            element: .labeled(title, AnyView(ElementValue(value: value))),
+            title: title,
+            id: id
+        )
+    }
+
     // MARK: UIKit
 
     /// A switch that reads and writes a Boolean value of the app through closures.
@@ -324,6 +338,18 @@ private struct ElementButton: View {
         }
         .buttonStyle(.bordered)
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct ElementValue: View {
+    let value: @MainActor () -> String
+    @Environment(\.elementRevision) private var revision
+
+    var body: some View {
+        let _ = revision
+        Text(value())
+            .monospacedDigit()
+            .textSelection(.enabled)
     }
 }
 
